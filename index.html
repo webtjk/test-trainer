@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тренажёр тестов</title>
+<meta name="description" content="Тренажёр для подготовки к тестовым экзаменам. Загружаешь файл .docx с вопросами в формате @вопрос, #$правильный ответ, #неправильный, и сайт выдаёт случайные 25 вопросов с перемешанными вариантами и сразу показывает, верно ли ответил. Похоже на карточки или онлайн-квиз.">
+<meta name="theme-color" content="#0a2540">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Тесты">
+<style>
+:root{color-scheme:light dark;--bg:#0a2540;--ink:#fff;--soft:#b9cde3;--sky:#8fd3ff;--pink:#ff5c8a;--card:light-dark(#fff,#10304f);--cink:light-dark(#0a2540,#eef5ff);--line:light-dark(#d5e2ef,#24486d);--ok:#1f9d6b;--bad:#e2365b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+main{max-width:860px;margin:0 auto;padding:28px 16px 60px}
+h1{font-weight:300;font-size:clamp(32px,6vw,50px);line-height:1.05;margin:0 0 6px}
+h2{font-size:20px;margin:0 0 12px}
+p{margin:0 0 12px}
+.sub{color:var(--soft);margin-bottom:24px}
+button,.btn{font:inherit;font-weight:600;min-height:44px;padding:10px 18px;border-radius:10px;border:0;cursor:pointer;background:var(--sky);color:#0a2540}
+button.pink{background:var(--pink);color:#fff}
+button.ghost{background:transparent;color:inherit;border:1.5px solid currentColor}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--pink);outline-offset:2px}
+input[type=number]{font:inherit;font-size:16px;width:90px;min-height:44px;padding:8px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--cink)}
+.panel{background:var(--card);color:var(--cink);border-radius:16px;padding:20px;margin-bottom:18px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.banks{display:grid;gap:8px;margin-bottom:16px}
+.bank{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer}
+.bank input{width:22px;height:22px;accent-color:var(--pink);flex:none}
+.bank b{display:block}.bank small{color:#6b829b}
+.bank .x{margin-left:auto;background:none;color:#8aa0b6;min-height:36px;padding:4px 10px;font-weight:400}
+.drop{border:2px dashed var(--sky);border-radius:14px;padding:22px;text-align:center;color:var(--soft);cursor:pointer}
+.drop.on{background:#ffffff14}
+.msg{margin-top:10px;font-size:15px}
+.bar{height:8px;background:#ffffff22;border-radius:9px;overflow:hidden;margin:6px 0 18px}
+.bar i{display:block;height:100%;background:var(--pink);transition:width .3s}
+.top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--soft);font-size:15px}
+.q{font-size:clamp(19px,3vw,23px);font-weight:600;line-height:1.35;margin-bottom:16px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;text-align:left;align-items:flex-start;width:100%;background:transparent;color:var(--cink);border:1.5px solid var(--line);font-weight:400;padding:12px 14px}
+.opt span{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--line);font-weight:700;font-size:14px}
+.opt:hover:not(:disabled){border-color:var(--sky)}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.opt.ok span{background:var(--ok);color:#fff}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.opt.bad span{background:var(--bad);color:#fff}
+.opt.on{border-color:var(--sky);background:color-mix(in srgb,var(--sky) 22%,transparent)}
+.opt.on span{background:var(--sky);color:#0a2540}
+.hint{color:#6b829b;font-size:15px;margin:-6px 0 12px}.hint:empty{display:none}
+.opt:disabled{opacity:1;cursor:default}
+.nav{margin-top:16px;justify-content:space-between}
+.score{font-size:clamp(56px,14vw,110px);font-weight:300;line-height:1;color:var(--sky)}
+.rev{border-top:1px solid var(--line);padding:12px 0}
+.rev .y{color:var(--ok)}.rev .n{color:var(--bad)}
+.hide{display:none!important}
+.fmt{font-size:14px;color:var(--soft)}
+.fmt code{color:var(--sky)}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <section id="home">
+    <h1>Тренажёр тестов</h1>
+    <p class="sub">Выбери предмет и получи случайные вопросы. Можно загрузить и свой файл с тестами. Вопросы не повторяются, пока не пройдёшь весь список.</p>
+
+    <div class="panel">
+      <h2>Предметы</h2>
+      <div id="banks" class="banks"><p id="loading">Загружаю список…</p></div>
+      <div class="row">
+        <label for="cnt">Вопросов:</label>
+        <input id="cnt" type="number" min="5" max="200" value="25">
+        <button id="start" class="pink">Начать тест</button>
+      </div>
+      <p id="startMsg" class="msg"></p>
+    </div>
+
+    <div class="drop" id="drop" tabindex="0" role="button">
+      <b>Добавить тесты</b><br>Нажми или перетащи сюда файл .docx или .txt
+      <input id="file" type="file" accept=".docx,.txt" multiple class="hide">
+    </div>
+    <p id="upMsg" class="msg"></p>
+    <p class="fmt">Формат файла: вопрос начинается с <code>@</code>, правильный ответ с <code>#$</code>, остальные ответы с <code>#</code>.</p>
+  </section>
+
+  <section id="quiz" class="hide">
+    <div class="top"><span id="qn"></span><span id="qs"></span></div>
+    <div class="bar"><i id="qbar"></i></div>
+    <div class="panel">
+      <div class="q" id="qt"></div>
+      <p class="hint" id="qh"></p>
+      <div class="opts" id="qo"></div>
+      <button id="check" class="pink hide" style="margin-top:12px">Проверить</button>
+      <div class="row nav">
+        <button id="prev" class="ghost">Назад</button>
+        <button id="next">Дальше</button>
+      </div>
+    </div>
+    <button id="quit" class="ghost">Закончить</button>
+  </section>
+
+  <section id="res" class="hide">
+    <div class="score" id="rs"></div>
+    <p class="sub" id="rp"></p>
+    <div class="row" style="margin-bottom:20px">
+      <button id="again" class="pink">Ещё вопросы</button>
+      <button id="toHome" class="ghost">К предметам</button>
+    </div>
+    <div class="panel" id="rw"></div>
+  </section>
+</main>
+<script src="jszip.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let banks=[],sel=LS.get('tq-sel',null),S=null;
+
+/* ---------- parsing ---------- */
+/* old Tajik fonts (Times New Roman Tj etc.) use Serbian/Ukrainian letters */
+const TJ={'њ':'ҳ','Њ':'Ҳ','ї':'ӣ','Ї':'Ӣ','ќ':'қ','Ќ':'Қ','љ':'ҷ','Љ':'Ҷ','ў':'ӯ','Ў':'Ӯ','ѓ':'ғ','Ѓ':'Ғ'};
+const fixTj=s=>s.replace(/[њЊїЇќЌљЉўЎѓЃ]/g,c=>TJ[c]);
+function parse(lines){
+  const qs=[];let cur=null;
+  for(let l of lines){
+    l=fixTj(l.replace(/\s+/g,' ').trim());if(!l)continue;
+    if(l[0]==='@'||(qs.length&&cur&&cur.o.length&&/^\d+\s*[.)]\s*\S/.test(l))){
+      cur={q:l.replace(/^@\s*/,''),o:[],a:[]};qs.push(cur);continue}
+    if(!cur)continue;
+    const m=l.match(/^(#\s*\$|\$\s*#|#)\s*(.*)$/);
+    if(m){if(m[1]!=='#')cur.a.push(cur.o.length);cur.o.push(m[2].trim())}
+    else if(cur.o.length)cur.o[cur.o.length-1]+=' '+l;else cur.q+=' '+l;
+  }
+  return qs.filter(q=>q.q&&q.o.length>1&&q.a.length).map(q=>({...q,a:q.a.length===1?q.a[0]:q.a}));
+}
+async function readFile(f){
+  if(/\.txt$/i.test(f.name))return(await f.text()).split(/\r?\n/);
+  const zip=await JSZip.loadAsync(f);
+  const xml=await zip.file('word/document.xml').async('string');
+  const doc=new DOMParser().parseFromString(xml,'application/xml');
+  const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  const out=[];
+  for(const p of doc.getElementsByTagNameNS(W,'p')){
+    let t='';
+    for(const n of p.getElementsByTagNameNS(W,'*')){
+      if(n.localName==='t')t+=n.textContent;
+      else if(n.localName==='tab')t+=' ';
+      else if(n.localName==='br')t+='\n';
+    }
+    out.push(...t.split('\n'));
+  }
+  return out;
+}
+
+/* ---------- storage ---------- */
+/* built-in banks ship with the site (banks/*.json); uploaded ones live in this phone's localStorage */
+async function loadBanks(){
+  let built=[];
+  try{built=(await (await fetch('banks/index.json',{cache:'no-cache'})).json()).map(b=>({...b,builtin:true,questions:null}))}
+  catch{built=LS.get('tq-built',[]).map(b=>({...b,builtin:true,questions:null}))}
+  LS.set('tq-built',built.map(({id,name,count})=>({id,name,count})));
+  banks=built.concat(LS.get('tq-banks',[]));
+  drawBanks();
+}
+async function getQuestions(b){
+  if(b.questions)return b.questions;
+  return b.questions=await (await fetch(`banks/${encodeURIComponent(b.id)}.json`)).json();
+}
+async function saveBank(name,qs){
+  const id='b'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const own=LS.get('tq-banks',[]);
+  own.push({id,name,count:qs.length,questions:qs,added:Date.now()});
+  try{localStorage.setItem('tq-banks',JSON.stringify(own))}catch(e){throw new Error('на телефоне не хватило места для сохранения')}
+  return id;
+}
+async function delBank(b){LS.set('tq-banks',LS.get('tq-banks',[]).filter(x=>x.id!==b.id))}
+
+/* ---------- home ---------- */
+function drawBanks(){
+  const el=$('banks');
+  if(!banks.length){el.innerHTML='<p>Пока нет ни одного предмета. Добавь файл с тестами ниже.</p>';return}
+  if(!sel||!sel.some(id=>banks.find(b=>b.id===id)))sel=[banks[banks.length-1].id];
+  el.innerHTML=banks.map(b=>{
+    const seen=(LS.get('tq-seen-'+b.id,[])).length;
+    return `<label class="bank"><input type="checkbox" value="${esc(b.id)}" ${sel.includes(b.id)?'checked':''}>
+    <span><b>${esc(fixTj(String(b.name)))}</b><small>${Number(b.count)} вопросов · пройдено ${Math.min(seen,b.count)}</small></span>
+    ${b.builtin?'':`<button class="x" data-del="${esc(b.id)}" aria-label="Удалить">Удалить</button>`}</label>`}).join('');
+}
+$('banks').addEventListener('change',e=>{
+  sel=[...$('banks').querySelectorAll('input:checked')].map(i=>i.value);LS.set('tq-sel',sel);
+});
+$('banks').addEventListener('click',async e=>{
+  const id=e.target.dataset?.del;if(!id)return;
+  e.preventDefault();
+  const b=banks.find(x=>x.id===id);
+  if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent='Точно удалить?';e.target.style.color='var(--bad)';return}
+  try{await delBank(b);banks=banks.filter(x=>x.id!==id);drawBanks()}catch(err){$('startMsg').textContent='Не удалось удалить: '+err.message}
+});
+
+async function handleFiles(files){
+  const m=$('upMsg');
+  for(const f of files){
+    m.textContent='Читаю '+f.name+'…';
+    try{
+      const qs=parse(await readFile(f));
+      if(!qs.length){m.textContent=`В файле «${f.name}» не нашлось вопросов. Проверь формат: @вопрос, #$правильный, #неправильный.`;continue}
+      const name=fixTj(f.name).replace(/\.(docx|txt)$/i,'').replace(/^[+\s]+/,'').replace(/[-_]+/g,' ').trim()||'Тест';
+      m.textContent='Сохраняю…';
+      const id=await saveBank(name,qs);
+      sel=[id];LS.set('tq-sel',sel);
+      await loadBanks();
+      m.textContent=`Добавлено: «${name}», ${qs.length} вопросов.`;
+    }catch(err){m.textContent='Ошибка с файлом '+f.name+': '+err.message}
+  }
+}
+const dr=$('drop');
+dr.onclick=()=>$('file').click();
+dr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}};
+$('file').onchange=e=>{handleFiles([...e.target.files]);e.target.value=''};
+dr.ondragover=e=>{e.preventDefault();dr.classList.add('on')};
+dr.ondragleave=()=>dr.classList.remove('on');
+dr.ondrop=e=>{e.preventDefault();dr.classList.remove('on');handleFiles([...e.dataTransfer.files])};
+
+/* ---------- quiz ---------- */
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+async function start(){
+  const ids=sel||[];if(!ids.length){$('startMsg').textContent='Выбери хотя бы один предмет.';return}
+  const n=Math.max(1,Math.min(500,parseInt($('cnt').value)||25));
+  $('startMsg').textContent='Готовлю вопросы…';
+  let pool=[];
+  try{
+    for(const id of ids){
+      const b=banks.find(x=>x.id===id);if(!b)continue;
+      const qs=b.questions||await getQuestions(b);
+      const seen=new Set(LS.get('tq-seen-'+id,[]));
+      if(seen.size>=qs.length){seen.clear();LS.set('tq-seen-'+id,[])}
+      qs.forEach((q,i)=>pool.push({b:id,i,q,fresh:!seen.has(i)}));
+    }
+  }catch(e){$('startMsg').textContent='Не удалось загрузить вопросы: '+e.message;return}
+  const fresh=shuffle(pool.filter(p=>p.fresh)),old=shuffle(pool.filter(p=>!p.fresh));
+  const pick=fresh.concat(old).slice(0,n);
+  S={view:'quiz',cur:0,items:pick.map(p=>{
+    const order=shuffle(p.q.o.map((_,k)=>k));
+    const ca=[].concat(p.q.a);
+    return{b:p.b,i:p.i,q:fixTj(p.q.q),o:order.map(k=>fixTj(p.q.o[k])),a:ca.map(k=>order.indexOf(k)).sort((x,y)=>x-y),multi:ca.length>1,sel:[],pick:null}
+  })};
+  $('startMsg').textContent='';
+  show();
+}
+var show=function(){
+  for(const s of['home','quiz','res'])$(s).classList.toggle('hide',S?.view!==s&&!(s==='home'&&!S));
+  if(!S||S.view==='home')return drawBanks();
+  if(S.view==='res')return result();
+  const it=S.items[S.cur],done=S.items.filter(x=>x.pick).length,right=S.items.filter(ok).length;
+  $('qn').textContent=`Вопрос ${S.cur+1} из ${S.items.length}`;
+  $('qs').textContent=`Верно ${right} из ${done}`;
+  $('qbar').style.width=(done/S.items.length*100)+'%';
+  $('qt').textContent=it.q;
+  $('qh').textContent=it.multi&&!it.pick?`Выбери ${it.a.length} правильных ответа`:'';
+  $('qo').innerHTML=it.o.map((t,k)=>{
+    let c='';if(it.pick){if(it.a.includes(k))c='ok';else if(it.pick.includes(k))c='bad'}else if(it.sel.includes(k))c='on';
+    return `<button class="opt ${c}" data-k="${k}" ${it.pick?'disabled':''}><span>${'АБВГДЕЖЗИК'[k]||k+1}</span><div>${esc(t)}</div></button>`}).join('');
+  $('check').classList.toggle('hide',!it.multi||!!it.pick);
+  $('check').disabled=it.sel.length!==it.a.length;
+  $('prev').disabled=S.cur===0;
+  $('next').textContent=S.cur===S.items.length-1?'Результат':'Дальше';
+  window.scrollTo({top:0});
+}
+$('qo').addEventListener('click',e=>{
+  const b=e.target.closest('.opt');if(!b||b.disabled)return;
+  const it=S.items[S.cur],k=+b.dataset.k;
+  if(it.multi){it.sel=it.sel.includes(k)?it.sel.filter(x=>x!==k):it.sel.length<it.a.length?[...it.sel,k]:it.sel;return show()}
+  answer(it,[k]);
+});
+$('check').onclick=()=>{const it=S.items[S.cur];if(it.sel.length===it.a.length)answer(it,it.sel)};
+const ok=x=>x.pick&&x.pick.length===x.a.length&&x.a.every(k=>x.pick.includes(k));
+function answer(it,pick){
+  it.pick=[...pick].sort((x,y)=>x-y);
+  const seen=new Set(LS.get('tq-seen-'+it.b,[]));seen.add(it.i);LS.set('tq-seen-'+it.b,[...seen]);
+  show();
+}
+$('next').onclick=()=>{if(S.cur<S.items.length-1){S.cur++;show()}else{S.view='res';show()}};
+$('prev').onclick=()=>{if(S.cur>0){S.cur--;show()}};
+$('quit').onclick=()=>{S.view='res';show()};
+function result(){
+  const ans=S.items.filter(x=>x.pick),right=ans.filter(ok).length,tot=S.items.length;
+  $('rs').textContent=`${right} / ${tot}`;
+  $('rp').textContent=`${Math.round(right/tot*100)}% верно`+(ans.length<tot?` · без ответа ${tot-ans.length}`:'');
+  const wrong=S.items.filter(x=>!ok(x)),J=(x,ks)=>ks.map(k=>esc(x.o[k])).join('; ');
+  $('rw').innerHTML=wrong.length?'<h2>Разбор ошибок</h2>'+wrong.map(x=>`<div class="rev"><b>${esc(x.q)}</b>
+    ${x.pick?`<div class="n">Твой ответ: ${J(x,x.pick)}</div>`:'<div class="n">Без ответа</div>'}
+    <div class="y">Правильно: ${J(x,x.a)}</div></div>`).join(''):'<h2>Без ошибок, отлично!</h2>';
+}
+$('start').onclick=start;
+$('again').onclick=start;
+$('toHome').onclick=()=>{S=null;show()};
+
+/* ---------- boot ---------- */
+const save=()=>LS.set('tq-state',S);
+const _show=show;show=function(){_show();save()};
+S=LS.get('tq-state',null);
+if(S&&!S.items)S=null;
+show();
+loadBanks();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
