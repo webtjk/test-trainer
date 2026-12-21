@@ -13,5 +13,25 @@
   "id": "sistema",
   "name": "Системаҳои иттилоотӣ",
   "count": 100
+ },
+ {
+  "id": "ktm",
+  "name": "КТМ",
+  "count": 176
+ },
+ {
+  "id": "matematika",
+  "name": "Математикаи олӣ",
+  "count": 182
+ },
+ {
+  "id": "webdesign",
+  "name": "Асосҳои веб-дизайн",
+  "count": 215
+ },
+ {
+  "id": "tijorat",
+  "name": "Тиҷорати электронӣ",
+  "count": 200
  }
 ]

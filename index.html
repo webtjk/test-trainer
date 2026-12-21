@@ -182,7 +182,7 @@ details ul{margin:0;padding-left:20px}
     <span class="plus">+</span>
     <span><b>Добавить свой тест</b>Файл .docx или .txt с вопросами</span>
   </div>
-  <input id="file" type="file" accept=".docx,.txt" multiple class="hide">
+  <input id="file" type="file" accept=".docx,.doc,.txt" multiple class="hide">
   <details>
     <summary>Какой формат файла подходит</summary>
     <ul>
@@ -270,8 +270,10 @@ function parse(lines){
     if(l[0]==='@'||(numbered&&(hash?cur&&cur.o.length:!cur||cur.o.length))){cur={q:l.replace(/^@\s*/,''),o:[],a:[]};qs.push(cur);continue}
     if(!cur)continue;
     const m=l.match(optRe);
-    if(m&&hash){if(m[1]!=='#')cur.a.push(cur.o.length);cur.o.push(m[2].trim())}
+    if(m&&hash){if(m[1]!=='#')cur.a.push(cur.o.length);cur.o.push(m[2].replace(/^\)\s*/,'').trim())}
     else if(m){if(m[1]||m[2])cur.a.push(cur.o.length);cur.o.push(m[3].trim())}
+    /* a stray "$D text" line among # options is a typo in some files: keep it as its own (wrong) option */
+    else if(hash&&cur.o.length&&/^\$\s*[A-Za-zА-Яа-я]\s+\S/.test(l))cur.o.push(l.replace(/^\$\s*[A-Za-zА-Яа-я]\s+/,''))
     else if(cur.o.length)cur.o[cur.o.length-1]+=' '+l;else cur.q+=' '+l;
   }
   const good=qs.filter(q=>q.q&&q.o.length>1&&q.a.length).map(q=>({q:q.q,o:q.o,a:q.a.length===1?q.a[0]:q.a}));
@@ -279,15 +281,16 @@ function parse(lines){
 }
 async function readFile(f){
   if(/\.txt$/i.test(f.name))return(await f.text()).split(/\r?\n/);
+  if(/\.doc$/i.test(f.name))throw new Error('старый формат .doc. Открой файл в Word и сохрани как .docx');
   if(!window.JSZip)throw new Error('не загрузилась библиотека для .docx');
   const zip=await JSZip.loadAsync(f);
   const x=zip.file('word/document.xml');if(!x)throw new Error('это не файл Word (.docx)');
   const doc=new DOMParser().parseFromString(await x.async('string'),'application/xml');
-  const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main',out=[];
+  const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main',MATH='http://schemas.openxmlformats.org/officeDocument/2006/math',out=[];
   for(const p of doc.getElementsByTagNameNS(W,'p')){
     let t='';
-    for(const n of p.getElementsByTagNameNS(W,'*')){
-      if(n.localName==='t')t+=n.textContent;else if(n.localName==='tab')t+=' ';else if(n.localName==='br')t+='\n';
+    for(const n of p.getElementsByTagName('*')){
+      if(n.localName==='t'&&(n.namespaceURI===W||n.namespaceURI===MATH))t+=n.textContent;else if(n.localName==='tab')t+=' ';else if(n.localName==='br')t+='\n';
     }
     out.push(...t.split('\n'));
   }
