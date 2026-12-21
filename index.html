@@ -51,6 +51,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible,.drop:focus-visib
 .sb[aria-pressed=true] .tick::after{content:"";width:12px;height:7px;border:3px solid #fff;border-top:0;border-right:0;transform:translateY(-2px) rotate(-45deg)}
 .sb .nm{font-weight:700;line-height:1.3;display:block}
 .sb small{color:var(--muted);font-size:14px;display:block;margin-top:2px}
+.sb .fn{font-size:12px;overflow-wrap:anywhere;opacity:.85}
 .meter{height:5px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden}
 .meter i{display:block;height:100%;background:var(--sky)}
 .row{display:flex;gap:10px;align-items:center}
@@ -313,7 +314,7 @@ async function loadBanks(){
   const hidden=LS.get('tq-hidden',[]);
   hiddenCount=built.filter(b=>hidden.includes(b.id)).length;
   banks=built.filter(b=>!hidden.includes(b.id)).map(b=>({...b,builtin:true}))
-    .concat(store.own().map(({id,name,count})=>({id,name,count})));
+    .concat(store.own().map(({id,name,count,file})=>({id,name,count,file})));
   const ids=banks.map(b=>b.id);
   sel=sel.filter(id=>ids.includes(id));
   if(!sel.length&&banks.length)sel=[banks[0].id];
@@ -328,9 +329,9 @@ async function getQuestions(b){
   else qs=(store.own().find(x=>x.id===b.id)||{}).questions||[];
   return qcache[b.id]=qs;
 }
-function saveBank(name,qs){
+function saveBank(name,qs,file){
   const id='b'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),own=store.own();
-  own.push({id,name,count:qs.length,questions:qs,added:Date.now()});
+  own.push({id,name,file,count:qs.length,questions:qs,added:Date.now()});
   if(!LS.set('tq-banks',own))throw new Error('на устройстве не хватило места');
   return id;
 }
@@ -357,11 +358,11 @@ function drawHome(){
     if(w)info.push(`ошибок ${w}`);
     return `<div class="row"><button class="sb" data-id="${esc(b.id)}" aria-pressed="${sel.includes(b.id)}">
       <span class="tick"></span>
-      <span style="flex:1"><span class="nm">${esc(b.name)}</span><small>${esc(info.join(' · '))}</small>
+      <span style="flex:1"><span class="nm">${esc(b.name)}</span><small>${esc(info.join(' · '))}</small>${b.file?`<small class="fn">Файл: ${esc(b.file)}</small>`:''}
       <span class="meter"><i style="width:${seen/b.count*100}%"></i></span></span></button>
       ${managing?`<button class="del" data-del="${esc(b.id)}">Удалить</button>`:''}</div>`}).join('')
     :hiddenCount?'<p class="empty">Ты удалил все тесты из списка. Их можно вернуть.</p>':'<p class="empty">Здесь пока пусто. Добавь файл с тестами ниже.</p>';
-  if((managing||!banks.length)&&hiddenCount)el.insertAdjacentHTML('beforeend',`<button class="btn sec" id="restore">Вернуть удалённые тесты (${hiddenCount})</button>`);
+  if(hiddenCount)el.insertAdjacentHTML('beforeend',`<button class="btn sec" id="restore">Вернуть удалённые тесты (${hiddenCount})</button>`);
   $('manage').textContent=managing?'Готово':'Изменить';
   $('manage').classList.toggle('hide',!banks.length&&!hiddenCount);
 
@@ -425,7 +426,7 @@ async function handleFiles(files){
         ${res.bad?`<div class="warn">${esc(qWord(res.bad))} пропущено: у них нет ответа с #$ или меньше двух вариантов.</div>`:''}
         <div class="row"><button class="btn sec" data-close>Отмена</button><button class="btn" id="bankSave">Сохранить</button></div>`,done);
       $('bankSave').onclick=()=>{
-        try{const id=saveBank($('bankName').value.trim()||name,res.good);sel=[id];LS.set('tq-sel',sel);closeSheet();loadBanks();toast('Тест добавлен')}
+        try{const id=saveBank($('bankName').value.trim()||name,res.good,f.name);sel=[id];LS.set('tq-sel',sel);closeSheet();loadBanks();toast('Тест добавлен')}
         catch(err){toast('Не сохранилось: '+err.message)}
       };
     });

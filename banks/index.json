@@ -2,36 +2,43 @@
  {
   "id": "amniyat",
   "name": "Амнияти иттилоотӣ",
-  "count": 275
+  "count": 275,
+  "file": "+Амнияти иттилооӣ-Тест барои имтиҳон.docx"
  },
  {
   "id": "mudofia",
   "name": "Мудофиаи гражданӣ",
-  "count": 170
+  "count": 170,
+  "file": "Мудофияи шаҳр тоҷики.docx"
  },
  {
   "id": "sistema",
   "name": "Системаҳои иттилоотӣ",
-  "count": 100
+  "count": 100,
+  "file": "Savolhoi_testi_az_sistemahoi_itilooti_5_final.docx"
  },
  {
   "id": "ktm",
   "name": "КТМ",
-  "count": 176
+  "count": 176,
+  "file": "ктм точики.docx"
  },
  {
   "id": "matematika",
   "name": "Математикаи олӣ",
-  "count": 182
+  "count": 182,
+  "file": "Математикаи оли тест курсхои 1-3.doc"
  },
  {
   "id": "webdesign",
   "name": "Асосҳои веб-дизайн",
-  "count": 215
+  "count": 215,
+  "file": "Асосҳои веб-дизайн-тест, курси2.docx"
  },
  {
   "id": "tijorat",
   "name": "Тиҷорати электронӣ",
-  "count": 200
+  "count": 200,
+  "file": "Саволномаи Тиҷорати эл..docx"
  }
 ]
