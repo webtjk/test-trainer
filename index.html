@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Тренажёр тестов</title>
-<meta name="description" content="Тренажёр для подготовки к тестовым экзаменам. Загружаешь файл .docx с вопросами в формате @вопрос, #$правильный ответ, #неправильный, и сайт выдаёт случайные 25 вопросов с перемешанными вариантами и сразу показывает, верно ли ответил. Похоже на карточки или онлайн-квиз.">
+<meta name="description" content="Тренажёр для подготовки к тестовым экзаменам. Загружаешь файл .docx с вопросами в формате @вопрос, #$правильный ответ, #неправильный, и сайт выдаёт случайные 25 вопросов с перемешанными вариантами а результат и разбор ошибок показывает только в конце. Похоже на карточки или онлайн-квиз.">
 <meta name="theme-color" content="#0a2540">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -68,7 +68,7 @@ input[type=number]{font:inherit;font-size:16px;width:90px;min-height:44px;paddin
 <main>
   <section id="home">
     <h1>Тренажёр тестов</h1>
-    <p class="sub">Выбери предмет и получи случайные вопросы. Можно загрузить и свой файл с тестами. Вопросы не повторяются, пока не пройдёшь весь список.</p>
+    <p class="sub">Выбери предмет и получи случайные вопросы. Можно загрузить и свой файл с тестами. Правильные ответы и ошибки покажутся только в конце теста. Вопросы не повторяются, пока не пройдёшь весь список.</p>
 
     <div class="panel">
       <h2>Предметы</h2>
@@ -94,9 +94,8 @@ input[type=number]{font:inherit;font-size:16px;width:90px;min-height:44px;paddin
     <div class="bar"><i id="qbar"></i></div>
     <div class="panel">
       <div class="q" id="qt"></div>
-      <p class="hint" id="qh"></p>
+      <p class="hint">Нажми на ответ, чтобы выбрать. Можно выбрать несколько, повторное нажатие снимает выбор.</p>
       <div class="opts" id="qo"></div>
-      <button id="check" class="pink hide" style="margin-top:12px">Проверить</button>
       <div class="row nav">
         <button id="prev" class="ghost">Назад</button>
         <button id="next">Дальше</button>
@@ -258,37 +257,35 @@ var show=function(){
   for(const s of['home','quiz','res'])$(s).classList.toggle('hide',S?.view!==s&&!(s==='home'&&!S));
   if(!S||S.view==='home')return drawBanks();
   if(S.view==='res')return result();
-  const it=S.items[S.cur],done=S.items.filter(x=>x.pick).length,right=S.items.filter(ok).length;
+  const it=S.items[S.cur],done=S.items.filter(x=>x.pick).length;
   $('qn').textContent=`Вопрос ${S.cur+1} из ${S.items.length}`;
-  $('qs').textContent=`Верно ${right} из ${done}`;
+  $('qs').textContent=`Отвечено ${done} из ${S.items.length}`;
   $('qbar').style.width=(done/S.items.length*100)+'%';
   $('qt').textContent=it.q;
-  $('qh').textContent=it.multi&&!it.pick?`Выбери ${it.a.length} правильных ответа`:'';
   $('qo').innerHTML=it.o.map((t,k)=>{
-    let c='';if(it.pick){if(it.a.includes(k))c='ok';else if(it.pick.includes(k))c='bad'}else if(it.sel.includes(k))c='on';
-    return `<button class="opt ${c}" data-k="${k}" ${it.pick?'disabled':''}><span>${'АБВГДЕЖЗИК'[k]||k+1}</span><div>${esc(t)}</div></button>`}).join('');
-  $('check').classList.toggle('hide',!it.multi||!!it.pick);
-  $('check').disabled=it.sel.length!==it.a.length;
+    const on=!!it.pick&&it.pick.includes(k);
+    return `<button class="opt${on?' on':''}" data-k="${k}" aria-pressed="${on}"><span>${'АБВГДЕЖЗИК'[k]||k+1}</span><div>${esc(t)}</div></button>`}).join('');
   $('prev').disabled=S.cur===0;
   $('next').textContent=S.cur===S.items.length-1?'Результат':'Дальше';
   window.scrollTo({top:0});
 }
 $('qo').addEventListener('click',e=>{
-  const b=e.target.closest('.opt');if(!b||b.disabled)return;
-  const it=S.items[S.cur],k=+b.dataset.k;
-  if(it.multi){it.sel=it.sel.includes(k)?it.sel.filter(x=>x!==k):it.sel.length<it.a.length?[...it.sel,k]:it.sel;return show()}
-  answer(it,[k]);
+  const b=e.target.closest('.opt');if(!b)return;
+  const it=S.items[S.cur],k=+b.dataset.k,cur=it.pick||[];
+  /* same rule for every question, so the number of right answers is never hinted */
+  answer(it,cur.includes(k)?cur.filter(x=>x!==k):[...cur,k]);
 });
-$('check').onclick=()=>{const it=S.items[S.cur];if(it.sel.length===it.a.length)answer(it,it.sel)};
 const ok=x=>x.pick&&x.pick.length===x.a.length&&x.a.every(k=>x.pick.includes(k));
 function answer(it,pick){
-  it.pick=[...pick].sort((x,y)=>x-y);
+  it.pick=pick.length?[...pick].sort((x,y)=>x-y):null;
   const seen=new Set(LS.get('tq-seen-'+it.b,[]));seen.add(it.i);LS.set('tq-seen-'+it.b,[...seen]);
   show();
 }
 $('next').onclick=()=>{if(S.cur<S.items.length-1){S.cur++;show()}else{S.view='res';show()}};
 $('prev').onclick=()=>{if(S.cur>0){S.cur--;show()}};
-$('quit').onclick=()=>{S.view='res';show()};
+$('quit').onclick=e=>{const b=e.target,left=S.items.filter(x=>!x.pick).length;
+  if(left&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=`Без ответа ${left}. Всё равно закончить?`;setTimeout(()=>{b.dataset.sure='';b.textContent='Закончить'},4000);return}
+  b.dataset.sure='';b.textContent='Закончить';S.view='res';show()};
 function result(){
   const ans=S.items.filter(x=>x.pick),right=ans.filter(ok).length,tot=S.items.length;
   $('rs').textContent=`${right} / ${tot}`;
