@@ -311,6 +311,8 @@ async function loadBanks(){
   let built;
   try{built=await (await fetch('banks/index.json',{cache:'no-cache'})).json();LS.set('tq-built',built)}
   catch{built=LS.get('tq-built',[])}
+  /* one-time: bring back tests hidden while the delete button was being tried out (Dec 2026) */
+  if(!LS.get('tq-unhide-1',false)){LS.set('tq-hidden',[]);LS.set('tq-unhide-1',true)}
   const hidden=LS.get('tq-hidden',[]);
   hiddenCount=built.filter(b=>hidden.includes(b.id)).length;
   banks=built.filter(b=>!hidden.includes(b.id)).map(b=>({...b,builtin:true}))
