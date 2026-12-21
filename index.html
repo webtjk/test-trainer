@@ -165,7 +165,9 @@ async function loadBanks(){
   try{built=(await (await fetch('banks/index.json',{cache:'no-cache'})).json()).map(b=>({...b,builtin:true,questions:null}))}
   catch{built=LS.get('tq-built',[]).map(b=>({...b,builtin:true,questions:null}))}
   LS.set('tq-built',built.map(({id,name,count})=>({id,name,count})));
-  banks=built.concat(LS.get('tq-banks',[]));
+  const hidden=LS.get('tq-hidden',[]);
+  hiddenCount=built.filter(b=>hidden.includes(b.id)).length;
+  banks=built.filter(b=>!hidden.includes(b.id)).concat(LS.get('tq-banks',[]));
   drawBanks();
 }
 async function getQuestions(b){
@@ -179,28 +181,36 @@ async function saveBank(name,qs){
   try{localStorage.setItem('tq-banks',JSON.stringify(own))}catch(e){throw new Error('на телефоне не хватило места для сохранения')}
   return id;
 }
-async function delBank(b){LS.set('tq-banks',LS.get('tq-banks',[]).filter(x=>x.id!==b.id))}
+async function delBank(b){
+  /* built-in tests live on the site, so on this phone they are only hidden and can be brought back */
+  if(b.builtin)LS.set('tq-hidden',[...new Set([...LS.get('tq-hidden',[]),b.id])]);
+  else LS.set('tq-banks',LS.get('tq-banks',[]).filter(x=>x.id!==b.id));
+  LS.set('tq-seen-'+b.id,[]);
+}
+let hiddenCount=0;
 
 /* ---------- home ---------- */
 function drawBanks(){
   const el=$('banks');
-  if(!banks.length){el.innerHTML='<p>Пока нет ни одного предмета. Добавь файл с тестами ниже.</p>';return}
+  if(!banks.length){el.innerHTML='<p>Пока нет ни одного предмета. Добавь файл с тестами ниже.</p>'+restoreBtn();return}
   if(!sel||!sel.some(id=>banks.find(b=>b.id===id)))sel=[banks[banks.length-1].id];
   el.innerHTML=banks.map(b=>{
     const seen=(LS.get('tq-seen-'+b.id,[])).length;
     return `<label class="bank"><input type="checkbox" value="${esc(b.id)}" ${sel.includes(b.id)?'checked':''}>
     <span><b>${esc(fixTj(String(b.name)))}</b><small>${Number(b.count)} вопросов · пройдено ${Math.min(seen,b.count)}</small></span>
-    ${b.builtin?'':`<button class="x" data-del="${esc(b.id)}" aria-label="Удалить">Удалить</button>`}</label>`}).join('');
+    <button class="x" data-del="${esc(b.id)}" aria-label="Удалить">Удалить</button></label>`}).join('')+restoreBtn();
 }
 $('banks').addEventListener('change',e=>{
   sel=[...$('banks').querySelectorAll('input:checked')].map(i=>i.value);LS.set('tq-sel',sel);
 });
+const restoreBtn=()=>hiddenCount?`<button class="ghost" id="restore" style="justify-self:start">Вернуть удалённые тесты (${hiddenCount})</button>`:'';
 $('banks').addEventListener('click',async e=>{
+  if(e.target.id==='restore'){LS.set('tq-hidden',[]);return loadBanks()}
   const id=e.target.dataset?.del;if(!id)return;
   e.preventDefault();
   const b=banks.find(x=>x.id===id);
   if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent='Точно удалить?';e.target.style.color='var(--bad)';return}
-  try{await delBank(b);banks=banks.filter(x=>x.id!==id);drawBanks()}catch(err){$('startMsg').textContent='Не удалось удалить: '+err.message}
+  try{await delBank(b);await loadBanks()}catch(err){$('startMsg').textContent='Не удалось удалить: '+err.message}
 });
 
 async function handleFiles(files){
