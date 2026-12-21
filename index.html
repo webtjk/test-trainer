@@ -189,6 +189,7 @@ details ul{margin:0;padding-left:20px}
       <li><code>@</code> перед вопросом (или номер, например <code>151.</code>)</li>
       <li><code>#$</code> перед правильным ответом, их может быть несколько</li>
       <li><code>#</code> перед остальными ответами</li>
+      <li>Или так: <code>1. вопрос</code>, варианты <code>A)</code> … <code>E)</code>, правильный с <code>$</code>, например <code>$B)</code></li>
       <li>Файлы в старом шрифте «Times New Roman Tj» исправляются сами</li>
     </ul>
   </details>
@@ -256,14 +257,21 @@ function toast(msg){let t=document.querySelector('.toast');if(!t){t=document.cre
 /* old Tajik fonts (Times New Roman Tj) type Serbian/Ukrainian letters instead of Tajik ones */
 const TJ={'њ':'ҳ','Њ':'Ҳ','ї':'ӣ','Ї':'Ӣ','ќ':'қ','Ќ':'Қ','љ':'ҷ','Љ':'Ҷ','ў':'ӯ','Ў':'Ӯ','ѓ':'ғ','Ѓ':'Ғ'};
 const fixTj=s=>s.replace(/[њЊїЇќЌљЉўЎѓЃ]/g,c=>TJ[c]);
+/* Two layouts are understood, and in both the right answer is only the one marked with $:
+   1) @question / #$right / #wrong
+   2) 1. question / $B) right / A) wrong   (letters A-E or А-Д, ")" or ".") */
 function parse(lines){
+  lines=lines.map(l=>fixTj(l.replace(/\s+/g,' ').trim())).filter(Boolean);
+  const hash=lines.some(l=>/^(#|\$\s*#)/.test(l));
+  const optRe=hash?/^(#\s*\$|\$\s*#|#)\s*(.*)$/:/^(\$?)\s*[A-Za-zА-Яа-яЁё]\s*[).]\s*(\$?)\s*(.*)$/;
   const qs=[];let cur=null;
-  for(let l of lines){
-    l=fixTj(l.replace(/\s+/g,' ').trim());if(!l)continue;
-    if(l[0]==='@'||(cur&&cur.o.length&&/^\d+\s*[.)]\s*\S/.test(l))){cur={q:l.replace(/^@\s*/,''),o:[],a:[]};qs.push(cur);continue}
+  for(const l of lines){
+    const numbered=/^\d+\s*[.)]\s*\S/.test(l);
+    if(l[0]==='@'||(numbered&&(hash?cur&&cur.o.length:!cur||cur.o.length))){cur={q:l.replace(/^@\s*/,''),o:[],a:[]};qs.push(cur);continue}
     if(!cur)continue;
-    const m=l.match(/^(#\s*\$|\$\s*#|#)\s*(.*)$/);
-    if(m){if(m[1]!=='#')cur.a.push(cur.o.length);cur.o.push(m[2].trim())}
+    const m=l.match(optRe);
+    if(m&&hash){if(m[1]!=='#')cur.a.push(cur.o.length);cur.o.push(m[2].trim())}
+    else if(m){if(m[1]||m[2])cur.a.push(cur.o.length);cur.o.push(m[3].trim())}
     else if(cur.o.length)cur.o[cur.o.length-1]+=' '+l;else cur.q+=' '+l;
   }
   const good=qs.filter(q=>q.q&&q.o.length>1&&q.a.length).map(q=>({q:q.q,o:q.o,a:q.a.length===1?q.a[0]:q.a}));
@@ -349,8 +357,8 @@ function drawHome(){
       <span style="flex:1"><span class="nm">${esc(b.name)}</span><small>${esc(info.join(' · '))}</small>
       <span class="meter"><i style="width:${seen/b.count*100}%"></i></span></span></button>
       ${managing?`<button class="del" data-del="${esc(b.id)}">Удалить</button>`:''}</div>`}).join('')
-    :'<p class="empty">Здесь пока пусто. Добавь файл с тестами ниже.</p>';
-  if(managing&&hiddenCount)el.insertAdjacentHTML('beforeend',`<button class="btn sec" id="restore">Вернуть удалённые тесты (${hiddenCount})</button>`);
+    :hiddenCount?'<p class="empty">Ты удалил все тесты из списка. Их можно вернуть.</p>':'<p class="empty">Здесь пока пусто. Добавь файл с тестами ниже.</p>';
+  if((managing||!banks.length)&&hiddenCount)el.insertAdjacentHTML('beforeend',`<button class="btn sec" id="restore">Вернуть удалённые тесты (${hiddenCount})</button>`);
   $('manage').textContent=managing?'Готово':'Изменить';
   $('manage').classList.toggle('hide',!banks.length&&!hiddenCount);
 
@@ -404,7 +412,7 @@ async function handleFiles(files){
     let res;
     try{res=parse(await readFile(f))}catch(err){toast('Не получилось прочитать файл: '+err.message);continue}
     if(!res.good.length){
-      sheet(`<h2>Вопросы не найдены</h2><p>В файле «${esc(f.name)}» нет вопросов в нужном формате. Вопрос должен начинаться с @, правильный ответ с #$, остальные с #.</p>
+      sheet(`<h2>Вопросы не найдены</h2><p>В файле «${esc(f.name)}» нет вопросов в понятном формате. Подходит так: «@вопрос», «#$правильный», «#неправильный», или так: «1. вопрос», «$B) правильный», «A) неправильный».</p>
         <button class="btn wide" data-close>Понятно</button>`);continue}
     const name=fixTj(f.name).replace(/\.(docx|txt)$/i,'').replace(/^[+\s]+/,'').replace(/[_]+/g,' ').replace(/\s+/g,' ').trim()||'Тест';
     await new Promise(done=>{
