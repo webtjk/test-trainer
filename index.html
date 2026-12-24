@@ -56,6 +56,9 @@ button:focus-visible,input:focus-visible,summary:focus-visible,.drop:focus-visib
 .meter i{display:block;height:100%;background:var(--sky)}
 .row{display:flex;gap:10px;align-items:center}
 .del{flex:none;min-height:40px;padding:0 12px;border-radius:10px;color:var(--bad);font-weight:700;font-size:14px;background:var(--badbg)}
+.offline{margin:12px 0 0;font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:flex-start}
+.offline::before{content:"";flex:none;width:18px;height:18px;border-radius:50%;margin-top:1px;background:var(--line)}
+.offline.ok::before{background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.5l2.5 2.5L13 6.5' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E")}
 .empty{color:var(--muted);padding:6px 2px}
 /* settings */
 .lbl{font-size:14px;font-weight:700;color:var(--muted);margin:16px 0 8px}
@@ -160,6 +163,7 @@ details ul{margin:0;padding-left:20px}
   <div class="card">
     <div class="head"><h2>Предметы</h2><button class="link" id="manage">Изменить</button></div>
     <div id="subj" class="subj"><p class="empty">Загружаю…</p></div>
+    <p class="offline hide" id="offline"></p>
   </div>
 
   <div class="card">
@@ -324,6 +328,7 @@ async function loadBanks(){
   if(!sel.length&&banks.length)sel=[banks[0].id];
   LS.set('tq-sel',sel);
   drawHome();
+  ensureOffline?.();
 }
 const qcache={};
 async function getQuestions(b){
@@ -628,6 +633,32 @@ if(!standalone&&!inFrame&&/iPhone|iPad|iPod/.test(navigator.userAgent)&&!LS.get(
 }
 addEventListener('appinstalled',()=>$('install').classList.add('hide'));
 if('serviceWorker' in navigator&&!inFrame)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ================= keep every built-in test on the phone for offline use ================= */
+let offBusy=false;
+async function ensureOffline(){
+  const el=$('offline');
+  if(inFrame||!('caches' in window)||!('serviceWorker' in navigator)||offBusy)return;
+  offBusy=true;
+  try{
+    try{await navigator.storage?.persist?.()}catch{}
+    await navigator.serviceWorker.ready;
+    const list=LS.get('tq-built',[]);if(!list.length)return;
+    const urls=list.map(b=>`banks/${encodeURIComponent(b.id)}.json`);
+    const has=async u=>!!(await caches.match(u,{ignoreSearch:true}));
+    let done=0;
+    for(const u of urls){
+      if(!(await has(u))&&navigator.onLine){try{await fetch(u)}catch{}}
+      if(await has(u))done++;
+      el.classList.remove('hide','ok');el.textContent=`Сохраняю тесты на телефон для работы без интернета… ${done} из ${urls.length}`;
+    }
+    const all=done===urls.length;
+    el.classList.toggle('ok',all);
+    el.textContent=all?`Все ${urls.length} тестов сохранены на телефоне и работают без интернета.`
+      :`Сохранено ${done} из ${urls.length} тестов. Остальные сохранятся, когда появится интернет.`;
+  }finally{offBusy=false}
+}
+addEventListener('online',ensureOffline);
 
 /* ================= boot ================= */
 go('home');
