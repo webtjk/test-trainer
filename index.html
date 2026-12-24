@@ -59,6 +59,28 @@ button:focus-visible,input:focus-visible,summary:focus-visible,.drop:focus-visib
 .offline{margin:12px 0 0;font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:flex-start}
 .offline::before{content:"";flex:none;width:18px;height:18px;border-radius:50%;margin-top:1px;background:var(--line)}
 .offline.ok::before{background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.5l2.5 2.5L13 6.5' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E")}
+/* exams */
+.next{background:var(--pink);color:#fff;border-radius:var(--r);padding:18px;margin-bottom:10px}
+.next small{display:block;font-size:14px;opacity:.9}
+.next .big{font-size:clamp(24px,6.5vw,32px);font-weight:700;line-height:1.15;margin:6px 0 4px;overflow-wrap:anywhere}
+.next .when{font-size:17px;font-weight:600}
+.next .cd{display:flex;gap:8px;margin:14px 0 14px;flex-wrap:wrap}
+.next .cd span{background:#ffffff26;border-radius:12px;padding:8px 12px;text-align:center;min-width:64px}
+.next .cd b{display:block;font-size:26px;line-height:1.1}
+.next .cd i{font-style:normal;font-size:12px;opacity:.9}
+.next .btn{background:#fff;color:var(--pinkd);width:100%}
+.ex{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 0;border-top:1px solid var(--line);color:var(--cink)}
+.ex:first-of-type{border-top:0}
+.ex .dt{flex:none;width:52px;height:52px;border-radius:12px;background:var(--tint);display:grid;place-items:center;text-align:center;line-height:1.05}
+.ex .dt b{font-size:20px}.ex .dt i{font-style:normal;font-size:11px;color:var(--muted);display:block}
+.ex .nm{font-weight:700;line-height:1.3;display:block;overflow-wrap:anywhere}
+.ex small{color:var(--muted);font-size:13px;display:block}
+.ex .lf{margin-left:auto;flex:none;font-size:13px;font-weight:800;padding:5px 9px;border-radius:8px;background:var(--tint);white-space:nowrap}
+.ex.soon .lf{background:var(--pink);color:#fff}
+.ex.past{opacity:.5}
+.ex.past .lf{background:transparent}
+.retake{font-size:13px;color:var(--muted);margin-top:10px}
+.sb .exl{color:var(--pinkd);font-weight:700}
 .empty{color:var(--muted);padding:6px 2px}
 /* settings */
 .lbl{font-size:14px;font-weight:700;color:var(--muted);margin:16px 0 8px}
@@ -160,7 +182,9 @@ details ul{margin:0;padding-left:20px}
     <button class="btn" id="installBtn">Установить</button>
   </div>
 
-  <div class="card">
+  <div id="exams" class="hide"></div>
+
+  <div class="card" id="subjCard">
     <div class="head"><h2>Предметы</h2><button class="link" id="manage">Изменить</button></div>
     <div id="subj" class="subj"><p class="empty">Загружаю…</p></div>
     <p class="offline hide" id="offline"></p>
@@ -314,6 +338,7 @@ const store={
   hist:id=>LS.get('tq-hist-'+id,[]),
 };
 async function loadBanks(){
+  await loadSchedule();
   let built;
   try{built=await (await fetch('banks/index.json',{cache:'no-cache'})).json();LS.set('tq-built',built)}
   catch{built=LS.get('tq-built',[])}
@@ -357,17 +382,74 @@ let S=LS.get('tq-state',null);if(S&&(!Array.isArray(S.items)||!S.title))S=null;
 let view='home';
 const saveS=()=>LS.set('tq-state',S);
 
+/* ================= exam schedule (Dushanbe time, UTC+5) ================= */
+let sched=LS.get('tq-sched',null);
+async function loadSchedule(){
+  try{sched=await (await fetch('banks/schedule.json',{cache:'no-cache'})).json();LS.set('tq-sched',sched)}catch{}
+}
+const TZ=5*3600e3,DAY=864e5;
+const MON=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const MON3=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+const WD=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+const dParts=iso=>{const [y,m,d]=iso.split('-').map(Number);return{y,m,d,wd:new Date(Date.UTC(y,m-1,d)).getUTCDay()}};
+const at=(iso,hm)=>Date.parse(`${iso}T${hm}:00+05:00`);
+const dayNo=t=>Math.floor((t+TZ)/DAY);
+const dWord=n=>n+' '+plural(n,'день','дня','дней');
+function examState(it){
+  const now=Date.now(),st=at(it.date,sched.start),en=at(it.date,sched.end),dd=dayNo(st)-dayNo(now);
+  if(now>en)return{past:true,txt:'прошёл',dd};
+  if(now>=st)return{now:true,txt:'идёт сейчас',dd};
+  return{dd,ms:st-now,txt:dd===0?'сегодня':dd===1?'завтра':'через '+dWord(dd)};
+}
+const examOf=id=>sched?.items?.find(it=>it.banks.includes(id));
+function drawExams(){
+  const el=$('exams');
+  if(!sched?.items?.length){el.classList.add('hide');return}
+  const list=sched.items.map(it=>({it,s:examState(it)})).sort((a,b)=>a.it.date.localeCompare(b.it.date));
+  const next=list.find(x=>!x.s.past);
+  let html='';
+  if(next){
+    const {it,s}=next,p=dParts(it.date),ms=Math.max(0,s.ms||0);
+    const dd=Math.floor(ms/DAY),hh=Math.floor(ms%DAY/36e5),mm=Math.floor(ms%36e5/6e4);
+    html+=`<div class="next"><small>Следующий экзамен</small><p class="big">${esc(it.name)}</p>
+      <p class="when">${s.now?'Идёт сейчас':`${p.d} ${MON[p.m-1]}, ${WD[p.wd]}, ${esc(sched.start)}`} · ${esc(sched.room)}</p>
+      ${s.now?'':`<div class="cd"><span><b>${dd}</b><i>${plural(dd,'день','дня','дней')}</i></span><span><b>${hh}</b><i>${plural(hh,'час','часа','часов')}</i></span><span><b>${mm}</b><i>мин</i></span></div>`}
+      <button class="btn" data-train="${esc(it.banks.join(','))}">Тренироваться по этому предмету</button></div>`;
+  }
+  html+=`<div class="card"><div class="head"><h2>Расписание экзаменов</h2></div>
+    ${list.map(({it,s})=>{const p=dParts(it.date);return `<button class="ex${s.past?' past':''}${!s.past&&s.dd<=3?' soon':''}" data-train="${esc(it.banks.join(','))}">
+      <span class="dt"><span><b>${p.d}</b><i>${MON3[p.m-1]}</i></span></span>
+      <span style="flex:1"><span class="nm">${esc(it.name)}</span><small>${esc(WD[p.wd])} · ${esc(it.teacher)}</small></span>
+      <span class="lf">${esc(s.txt)}</span></button>`}).join('')}
+    <p class="retake">${esc(sched.title)}. Все экзамены ${esc(sched.type.toLowerCase())}, с ${esc(sched.start)} до ${esc(sched.end)}, аудитория ${esc(sched.room)}. Время по Душанбе. Пересдача: Fx ${fmtD(sched.fx)}, F ${fmtD(sched.f)}.</p></div>`;
+  el.innerHTML=html;el.classList.remove('hide');
+}
+const fmtD=iso=>{const p=dParts(iso);return `${p.d} ${MON[p.m-1]} ${p.y}`};
+$('exams').addEventListener('click',e=>{
+  const b=e.target.closest('[data-train]');if(!b)return;
+  const ids=b.dataset.train.split(',').filter(id=>banks.some(x=>x.id===id));
+  if(!ids.length)return toast('Этого теста нет в списке. Верни удалённые тесты.');
+  sel=ids;LS.set('tq-sel',sel);mode='new';LS.set('tq-mode',mode);drawHome();
+  $('subjCard').scrollIntoView({behavior:'smooth',block:'start'});
+  toast('Выбрано: '+banks.filter(x=>ids.includes(x.id)).map(x=>x.name).join(', '));
+});
+setInterval(()=>{if(view==='home'&&!document.hidden)drawExams()},30000);
+
 /* ================= home ================= */
 function drawHome(){
+  drawExams();
   const el=$('subj');
-  el.innerHTML=banks.length?banks.map(b=>{
+  const order=b=>{const it=examOf(b.id);if(!it)return '9';const st=examState(it);return (st.past?'8':'0')+it.date};
+  const sorted=[...banks].sort((a,b)=>order(a).localeCompare(order(b)));
+  el.innerHTML=banks.length?sorted.map(b=>{
+    const it=examOf(b.id),es=it&&examState(it),ep=it&&dParts(it.date);
     const seen=Math.min(store.seen(b.id).length,b.count),w=store.wrong(b.id).length,h=store.hist(b.id),last=h[h.length-1];
     const info=[qWord(b.count),`пройдено ${Math.round(seen/b.count*100)}%`];
     if(last)info.push(`последний ${last.r}/${last.n}`);
     if(w)info.push(`ошибок ${w}`);
     return `<div class="row"><button class="sb" data-id="${esc(b.id)}" aria-pressed="${sel.includes(b.id)}">
       <span class="tick"></span>
-      <span style="flex:1"><span class="nm">${esc(b.name)}</span><small>${esc(info.join(' · '))}</small>${b.file?`<small class="fn">Файл: ${esc(b.file)}</small>`:''}
+      <span style="flex:1"><span class="nm">${esc(b.name)}</span>${it?`<small class="exl">Экзамен ${ep.d} ${MON3[ep.m-1]} · ${esc(es.txt)}</small>`:''}<small>${esc(info.join(' · '))}</small>${b.file?`<small class="fn">Файл: ${esc(b.file)}</small>`:''}
       <span class="meter"><i style="width:${seen/b.count*100}%"></i></span></span></button>
       ${managing?`<button class="del" data-del="${esc(b.id)}">Удалить</button>`:''}</div>`}).join('')
     :hiddenCount?'<p class="empty">Ты удалил все тесты из списка. Их можно вернуть.</p>':'<p class="empty">Здесь пока пусто. Добавь файл с тестами ниже.</p>';
