@@ -1,8 +1,8 @@
 {
-  "name": "Тренажёр тестов",
-  "short_name": "Тесты",
-  "description": "Случайные вопросы из экзаменационных тестов",
-  "lang": "ru",
+  "name": "Машқи тестҳо",
+  "short_name": "Тестҳо",
+  "description": "Саволҳои тасодуфӣ аз тестҳои имтиҳонӣ",
+  "lang": "tg",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

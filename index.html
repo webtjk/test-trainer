@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="tg">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Тренажёр тестов</title>
-<meta name="description" content="Тренажёр для подготовки к тестовым экзаменам. Выбираешь предмет и количество вопросов, получаешь случайные вопросы с перемешанными вариантами, без подсказок, а в конце видишь счёт и разбор ошибок. Можно загрузить свой файл .docx и тренировать только ошибки.">
+<title>Машқи тестҳо</title>
+<meta name="description" content="Сомона барои омодагӣ ба имтиҳонҳои тестӣ. Фан ва шумораи саволҳоро интихоб мекунед, саволҳои тасодуфӣ бе ишора мегиред ва дар охир натиҷа ва таҳлили хатоҳоро мебинед. Ҷадвали имтиҳонҳо бо ҳисоби рӯзҳо низ ҳаст.">
 <meta name="theme-color" content="#0a2540">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Тесты">
+<meta name="apple-mobile-web-app-title" content="Тестҳо">
 <style>
 :root{color-scheme:light dark;
   --bg:#0a2540;--bg2:#0f2f52;--ink:#fff;--soft:#a9c1da;
@@ -170,93 +170,93 @@ details ul{margin:0;padding-left:20px}
 
 <!-- HOME -->
 <section id="home">
-  <h1>Тренажёр тестов</h1>
-  <p class="lead">Выбери предмет и сколько вопросов. Ответы и разбор ошибок покажутся только в конце, как на настоящем экзамене.</p>
+  <h1>Машқи тестҳо</h1>
+  <p class="lead">Фан ва шумораи саволҳоро интихоб кунед. Ҷавобҳои дуруст ва таҳлили хатоҳо танҳо дар охир нишон дода мешаванд, мисли имтиҳони ҳақиқӣ.</p>
 
   <div id="resume" class="card resume hide">
-    <div><b>Незаконченный тест</b><small id="resumeTxt"></small></div>
-    <button class="btn" id="resumeBtn">Продолжить</button>
+    <div><b>Тести нотамом</b><small id="resumeTxt"></small></div>
+    <button class="btn" id="resumeBtn">Идома додан</button>
   </div>
 
   <div id="install" class="card resume hide">
-    <div><b>Поставить на телефон</b><small id="installTxt">Будет иконка на экране и работа без интернета</small></div>
-    <button class="btn" id="installBtn">Установить</button>
+    <div><b>Ба телефон насб кунед</b><small id="installTxt">Нишона дар экран пайдо мешавад ва бе интернет кор мекунад</small></div>
+    <button class="btn" id="installBtn">Насб кардан</button>
   </div>
 
   <div id="exams" class="hide"></div>
 
   <div class="card" id="subjCard">
-    <div class="head"><h2>Предметы</h2><button class="link" id="manage">Изменить</button></div>
-    <div id="subj" class="subj"><p class="empty">Загружаю…</p></div>
+    <div class="head"><h2>Фанҳо</h2><button class="link" id="manage">Тағйир додан</button></div>
+    <div id="subj" class="subj"><p class="empty">Боргирӣ…</p></div>
     <p class="offline hide" id="offline"></p>
   </div>
 
   <div class="card">
-    <p class="lbl">Сколько вопросов</p>
+    <p class="lbl">Чанд савол</p>
     <div class="chips" id="counts">
       <button class="chip" data-n="10">10</button>
       <button class="chip" data-n="25">25</button>
       <button class="chip" data-n="50">50</button>
-      <button class="chip" data-n="0">Все</button>
-      <label class="chip" id="customChip"><input id="custom" type="number" inputmode="numeric" min="1" max="999" placeholder="или своё число" aria-label="Своё количество"></label>
+      <button class="chip" data-n="0">Ҳама</button>
+      <label class="chip" id="customChip"><input id="custom" type="number" inputmode="numeric" min="1" max="999" placeholder="ё шумораи дигар" aria-label="Шумораи дигар"></label>
     </div>
-    <p class="lbl">Какие вопросы</p>
+    <p class="lbl">Кадом саволҳо</p>
     <div class="chips" id="modes">
-      <button class="chip" data-m="new">Случайные</button>
-      <button class="chip" data-m="wrong" id="wrongChip">Мои ошибки</button>
+      <button class="chip" data-m="new">Тасодуфӣ</button>
+      <button class="chip" data-m="wrong" id="wrongChip">Хатоҳои ман</button>
     </div>
     <p class="note" id="setNote"></p>
   </div>
 
   <div class="drop" id="drop" tabindex="0" role="button">
     <span class="plus">+</span>
-    <span><b>Добавить свой тест</b>Файл .docx или .txt с вопросами</span>
+    <span><b>Тести худро илова кунед</b>Файли .docx ё .txt бо саволҳо</span>
   </div>
   <input id="file" type="file" accept=".docx,.doc,.txt" multiple class="hide">
   <details>
-    <summary>Какой формат файла подходит</summary>
+    <summary>Кадом шакли файл мувофиқ аст</summary>
     <ul>
-      <li><code>@</code> перед вопросом (или номер, например <code>151.</code>)</li>
-      <li><code>#$</code> перед правильным ответом, их может быть несколько</li>
-      <li><code>#</code> перед остальными ответами</li>
-      <li>Или так: <code>1. вопрос</code>, варианты <code>A)</code> … <code>E)</code>, правильный с <code>$</code>, например <code>$B)</code></li>
-      <li>Файлы в старом шрифте «Times New Roman Tj» исправляются сами</li>
+      <li><code>@</code> пеш аз савол (ё рақам, масалан <code>151.</code>)</li>
+      <li><code>#$</code> пеш аз ҷавоби дуруст, метавонад якчанд бошад</li>
+      <li><code>#</code> пеш аз ҷавобҳои дигар</li>
+      <li>Ё чунин: <code>1. савол</code>, вариантҳо <code>A)</code> … <code>E)</code>, дуруст бо <code>$</code>, масалан <code>$B)</code></li>
+      <li>Файлҳо бо ҳарфи кӯҳнаи «Times New Roman Tj» худ ба худ ислоҳ мешаванд</li>
     </ul>
   </details>
-  <p class="ver">Версия сайта: 24 декабря 2026</p>
+  <p class="ver">Версияи сомона: 24 декабри 2026</p>
 </section>
 
 <!-- QUIZ -->
 <section id="quiz" class="hide">
   <div class="qtop">
-    <button class="icon" id="exit" aria-label="На главную"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 4l12 12M16 4L4 16"/></svg></button>
+    <button class="icon" id="exit" aria-label="Ба саҳифаи асосӣ"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 4l12 12M16 4L4 16"/></svg></button>
     <div class="mid"><span id="qn"></span><small id="qtime"></small></div>
-    <button class="icon" id="gridBtn" aria-label="Все вопросы"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><rect x="2" y="2" width="6" height="6" rx="1.5"/><rect x="12" y="2" width="6" height="6" rx="1.5"/><rect x="2" y="12" width="6" height="6" rx="1.5"/><rect x="12" y="12" width="6" height="6" rx="1.5"/></svg></button>
+    <button class="icon" id="gridBtn" aria-label="Ҳамаи саволҳо"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><rect x="2" y="2" width="6" height="6" rx="1.5"/><rect x="12" y="2" width="6" height="6" rx="1.5"/><rect x="2" y="12" width="6" height="6" rx="1.5"/><rect x="12" y="12" width="6" height="6" rx="1.5"/></svg></button>
   </div>
   <div class="prog"><i id="qbar"></i></div>
   <div class="card">
     <p class="qsub" id="qsub"></p>
     <p class="qt" id="qt"></p>
     <div class="opts" id="qo"></div>
-    <p class="qhint">Можно выбрать один или несколько ответов. Повторное нажатие снимает выбор.</p>
+    <p class="qhint">Як ё якчанд ҷавоб интихоб кардан мумкин аст. Пахши дубора интихобро бекор мекунад.</p>
   </div>
 </section>
 
 <!-- RESULTS -->
 <section id="res" class="hide">
-  <h1 id="rTitle">Результат</h1>
+  <h1 id="rTitle">Натиҷа</h1>
   <p class="lead" id="rSub"></p>
   <div class="score">
-    <div class="ring" id="ring"><div><span><b id="rPct"></b><br><small>верно</small></span></div></div>
+    <div class="ring" id="ring"><div><span><b id="rPct"></b><br><small>дуруст</small></span></div></div>
     <div class="stats" id="rStats"></div>
   </div>
   <div class="acts">
-    <button class="btn" id="rWrong">Повторить ошибки</button>
-    <button class="btn out" id="rNew">Новый тест</button>
+    <button class="btn" id="rWrong">Такрори хатоҳо</button>
+    <button class="btn out" id="rNew">Тести нав</button>
   </div>
   <div class="card">
-    <div class="head"><h2>Разбор</h2>
-      <div class="chips"><button class="chip" data-f="bad" aria-pressed="true">Ошибки</button><button class="chip" data-f="all">Все</button></div>
+    <div class="head"><h2>Таҳлил</h2>
+      <div class="chips"><button class="chip" data-f="bad" aria-pressed="true">Хатоҳо</button><button class="chip" data-f="all">Ҳама</button></div>
     </div>
     <div id="rList"></div>
   </div>
@@ -277,7 +277,7 @@ const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}c
           set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const plural=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c};
-const qWord=n=>n+' '+plural(n,'вопрос','вопроса','вопросов');
+const qWord=n=>n+' савол';
 const mmss=ms=>{const s=Math.round(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const LETTERS='АБВГДЕЖЗИКЛМН';
 let toastT;
@@ -314,10 +314,10 @@ function parse(lines){
 }
 async function readFile(f){
   if(/\.txt$/i.test(f.name))return(await f.text()).split(/\r?\n/);
-  if(/\.doc$/i.test(f.name))throw new Error('старый формат .doc. Открой файл в Word и сохрани как .docx');
-  if(!window.JSZip)throw new Error('не загрузилась библиотека для .docx');
+  if(/\.doc$/i.test(f.name))throw new Error('шакли кӯҳнаи .doc. Файлро дар Word кушоед ва ҳамчун .docx нигоҳ доред');
+  if(!window.JSZip)throw new Error('китобхона барои .docx бор нашуд');
   const zip=await JSZip.loadAsync(f);
-  const x=zip.file('word/document.xml');if(!x)throw new Error('это не файл Word (.docx)');
+  const x=zip.file('word/document.xml');if(!x)throw new Error('ин файли Word (.docx) нест');
   const doc=new DOMParser().parseFromString(await x.async('string'),'application/xml');
   const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main',MATH='http://schemas.openxmlformats.org/officeDocument/2006/math',out=[];
   for(const p of doc.getElementsByTagNameNS(W,'p')){
@@ -368,7 +368,7 @@ async function getQuestions(b){
 function saveBank(name,qs,file){
   const id='b'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),own=store.own();
   own.push({id,name,file,count:qs.length,questions:qs,added:Date.now()});
-  if(!LS.set('tq-banks',own))throw new Error('на устройстве не хватило места');
+  if(!LS.set('tq-banks',own))throw new Error('дар дастгоҳ ҷой намерасад');
   return id;
 }
 function delBank(b){
@@ -390,18 +390,18 @@ async function loadSchedule(){
   try{sched=await (await fetch('banks/schedule.json',{cache:'no-cache'})).json();LS.set('tq-sched',sched)}catch{}
 }
 const TZ=5*3600e3,DAY=864e5;
-const MON=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
-const MON3=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
-const WD=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+const MON=['январ','феврал','март','апрел','май','июн','июл','август','сентябр','октябр','ноябр','декабр'];
+const MON3=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+const WD=['якшанбе','душанбе','сешанбе','чоршанбе','панҷшанбе','ҷумъа','шанбе'];
 const dParts=iso=>{const [y,m,d]=iso.split('-').map(Number);return{y,m,d,wd:new Date(Date.UTC(y,m-1,d)).getUTCDay()}};
 const at=(iso,hm)=>Date.parse(`${iso}T${hm}:00+05:00`);
 const dayNo=t=>Math.floor((t+TZ)/DAY);
-const dWord=n=>n+' '+plural(n,'день','дня','дней');
+const dWord=n=>n+' рӯз';
 function examState(it){
   const now=Date.now(),st=at(it.date,sched.start),en=at(it.date,sched.end),dd=dayNo(st)-dayNo(now);
-  if(now>en)return{past:true,txt:'прошёл',dd};
-  if(now>=st)return{now:true,txt:'идёт сейчас',dd};
-  return{dd,ms:st-now,txt:dd===0?'сегодня':dd===1?'завтра':'через '+dWord(dd)};
+  if(now>en)return{past:true,txt:'гузашт',dd};
+  if(now>=st)return{now:true,txt:'ҳозир мегузарад',dd};
+  return{dd,ms:st-now,txt:dd===0?'имрӯз':dd===1?'пагоҳ':'баъди '+dWord(dd)};
 }
 const examOf=id=>sched?.items?.find(it=>it.banks.includes(id));
 function drawExams(){
@@ -413,27 +413,27 @@ function drawExams(){
   if(next){
     const {it,s}=next,p=dParts(it.date),ms=Math.max(0,s.ms||0);
     const dd=Math.floor(ms/DAY),hh=Math.floor(ms%DAY/36e5),mm=Math.floor(ms%36e5/6e4);
-    html+=`<div class="next"><small>Следующий экзамен</small><p class="big">${esc(it.name)}</p>
-      <p class="when">${s.now?'Идёт сейчас':`${p.d} ${MON[p.m-1]}, ${WD[p.wd]}, ${esc(sched.start)}`} · ${esc(sched.room)}</p>
-      ${s.now?'':`<div class="cd"><span><b>${dd}</b><i>${plural(dd,'день','дня','дней')}</i></span><span><b>${hh}</b><i>${plural(hh,'час','часа','часов')}</i></span><span><b>${mm}</b><i>мин</i></span></div>`}
-      <button class="btn" data-train="${esc(it.banks.join(','))}">Тренироваться по этому предмету</button></div>`;
+    html+=`<div class="next"><small>Имтиҳони навбатӣ</small><p class="big">${esc(it.name)}</p>
+      <p class="when">${s.now?'Ҳозир мегузарад':`${p.d} ${MON[p.m-1]}, ${WD[p.wd]}, ${esc(sched.start)}`} · ${esc(sched.room)}</p>
+      ${s.now?'':`<div class="cd"><span><b>${dd}</b><i>рӯз</i></span><span><b>${hh}</b><i>соат</i></span><span><b>${mm}</b><i>дақиқа</i></span></div>`}
+      <button class="btn" data-train="${esc(it.banks.join(','))}">Машқ аз ҳамин фан</button></div>`;
   }
-  html+=`<div class="card"><div class="head"><h2>Расписание экзаменов</h2></div>
+  html+=`<div class="card"><div class="head"><h2>Ҷадвали имтиҳонҳо</h2></div>
     ${list.map(({it,s})=>{const p=dParts(it.date);return `<button class="ex${s.past?' past':''}${!s.past&&s.dd<=3?' soon':''}" data-train="${esc(it.banks.join(','))}">
       <span class="dt"><span><b>${p.d}</b><i>${MON3[p.m-1]}</i></span></span>
       <span style="flex:1"><span class="nm">${esc(it.name)}</span><small>${esc(WD[p.wd])} · ${esc(it.teacher)}</small></span>
       <span class="lf">${esc(s.txt)}</span></button>`}).join('')}
-    <p class="retake">${esc(sched.title)}. Все экзамены ${esc(sched.type.toLowerCase())}, с ${esc(sched.start)} до ${esc(sched.end)}, аудитория ${esc(sched.room)}. Время по Душанбе. Пересдача: Fx ${fmtD(sched.fx)}, F ${fmtD(sched.f)}.</p></div>`;
+    <p class="retake">${esc(sched.title)}. Ҳамаи имтиҳонҳо ${esc(sched.type.toLowerCase())}, аз ${esc(sched.start)} то ${esc(sched.end)}, синфхона ${esc(sched.room)}. Вақти Душанбе. Имтиҳони такрорӣ: Fx ${fmtD(sched.fx)}, F ${fmtD(sched.f)}.</p></div>`;
   el.innerHTML=html;el.classList.remove('hide');
 }
 const fmtD=iso=>{const p=dParts(iso);return `${p.d} ${MON[p.m-1]} ${p.y}`};
 $('exams').addEventListener('click',e=>{
   const b=e.target.closest('[data-train]');if(!b)return;
   const ids=b.dataset.train.split(',').filter(id=>banks.some(x=>x.id===id));
-  if(!ids.length)return toast('Этого теста нет в списке. Верни удалённые тесты.');
+  if(!ids.length)return toast('Ин тест дар рӯйхат нест. Тестҳои нестшударо баргардонед.');
   sel=ids;LS.set('tq-sel',sel);mode='new';LS.set('tq-mode',mode);drawHome();
   $('subjCard').scrollIntoView({behavior:'smooth',block:'start'});
-  toast('Выбрано: '+banks.filter(x=>ids.includes(x.id)).map(x=>x.name).join(', '));
+  toast('Интихоб шуд: '+banks.filter(x=>ids.includes(x.id)).map(x=>x.name).join(', '));
 });
 setInterval(()=>{if(view==='home'&&!document.hidden)drawExams()},30000);
 
@@ -446,17 +446,17 @@ function drawHome(){
   el.innerHTML=banks.length?sorted.map(b=>{
     const it=examOf(b.id),es=it&&examState(it),ep=it&&dParts(it.date);
     const seen=Math.min(store.seen(b.id).length,b.count),w=store.wrong(b.id).length,h=store.hist(b.id),last=h[h.length-1];
-    const info=[qWord(b.count),`пройдено ${Math.round(seen/b.count*100)}%`];
-    if(last)info.push(`последний ${last.r}/${last.n}`);
-    if(w)info.push(`ошибок ${w}`);
+    const info=[qWord(b.count),`гузашта ${Math.round(seen/b.count*100)}%`];
+    if(last)info.push(`охирин ${last.r}/${last.n}`);
+    if(w)info.push(`хато ${w}`);
     return `<div class="row"><button class="sb" data-id="${esc(b.id)}" aria-pressed="${sel.includes(b.id)}">
       <span class="tick"></span>
-      <span style="flex:1"><span class="nm">${esc(b.name)}</span>${it?`<small class="exl">Экзамен ${ep.d} ${MON3[ep.m-1]} · ${esc(es.txt)}</small>`:''}<small>${esc(info.join(' · '))}</small>${b.file?`<small class="fn">Файл: ${esc(b.file)}</small>`:''}
+      <span style="flex:1"><span class="nm">${esc(b.name)}</span>${it?`<small class="exl">Имтиҳон ${ep.d} ${MON3[ep.m-1]} · ${esc(es.txt)}</small>`:''}<small>${esc(info.join(' · '))}</small>${b.file?`<small class="fn">Файл: ${esc(b.file)}</small>`:''}
       <span class="meter"><i style="width:${seen/b.count*100}%"></i></span></span></button>
-      ${managing?`<button class="del" data-del="${esc(b.id)}">Удалить</button>`:''}</div>`}).join('')
-    :hiddenCount?'<p class="empty">Ты удалил все тесты из списка. Их можно вернуть.</p>':'<p class="empty">Здесь пока пусто. Добавь файл с тестами ниже.</p>';
-  if(hiddenCount)el.insertAdjacentHTML('beforeend',`<button class="btn sec" id="restore">Вернуть удалённые тесты (${hiddenCount})</button>`);
-  $('manage').textContent=managing?'Готово':'Изменить';
+      ${managing?`<button class="del" data-del="${esc(b.id)}">Нест кардан</button>`:''}</div>`}).join('')
+    :hiddenCount?'<p class="empty">Шумо ҳамаи тестҳоро аз рӯйхат нест кардед. Онҳоро баргардондан мумкин аст.</p>':'<p class="empty">Ҳоло холӣ аст. Дар поён файли тестро илова кунед.</p>';
+  if(hiddenCount)el.insertAdjacentHTML('beforeend',`<button class="btn sec" id="restore">Баргардондани тестҳои нестшуда (${hiddenCount})</button>`);
+  $('manage').textContent=managing?'Тайёр':'Тағйир додан';
   $('manage').classList.toggle('hide',!banks.length&&!hiddenCount);
 
   // count chips
@@ -467,23 +467,23 @@ function drawHome(){
   $('customChip').setAttribute('aria-pressed',!preset);
   if(!preset&&document.activeElement!==$('custom'))$('custom').value=count;
   if(preset&&document.activeElement!==$('custom'))$('custom').value='';
-  $('wrongChip').textContent=`Мои ошибки (${wrongTotal})`;
+  $('wrongChip').textContent=`Хатоҳои ман (${wrongTotal})`;
   $('wrongChip').disabled=!wrongTotal;
   if(mode==='wrong'&&!wrongTotal)mode='new';
   for(const c of $('modes').querySelectorAll('[data-m]'))c.setAttribute('aria-pressed',c.dataset.m===mode);
   const pool=mode==='wrong'?wrongTotal:total,n=count?Math.min(count,pool):pool;
-  $('setNote').textContent=!sel.length?'Выбери хотя бы один предмет.'
-    :mode==='wrong'?`Будет ${qWord(n)} из тех, где ты ошибся. Правильный ответ убирает вопрос из ошибок.`
-    :`Будет ${qWord(n)} из ${total}. Сначала идут вопросы, которых ещё не было.`;
+  $('setNote').textContent=!sel.length?'Ақаллан як фанро интихоб кунед.'
+    :mode==='wrong'?`${qWord(n)} аз саволҳое, ки дар онҳо хато кардед. Ҷавоби дуруст саволро аз хатоҳо мебарорад.`
+    :`${qWord(n)} аз ${total}. Аввал саволҳое меоянд, ки ҳанӯз набуданд.`;
 
   // resume
   const open=S&&!S.done;
   $('resume').classList.toggle('hide',!open);
-  if(open){const a=S.items.filter(x=>x.pick).length;$('resumeTxt').textContent=`${S.title} · отвечено ${a} из ${S.items.length}`}
+  if(open){const a=S.items.filter(x=>x.pick).length;$('resumeTxt').textContent=`${S.title} · ҷавоб дода шуд ${a} аз ${S.items.length}`}
   drawBar();
 }
 $('subj').addEventListener('click',e=>{
-  if(e.target.id==='restore'){LS.set('tq-hidden',[]);loadBanks();toast('Тесты возвращены');return}
+  if(e.target.id==='restore'){LS.set('tq-hidden',[]);loadBanks();toast('Тестҳо баргардонида шуданд');return}
   const d=e.target.closest('[data-del]');
   if(d){const b=banks.find(x=>x.id===d.dataset.del);if(b)confirmDelete(b);return}
   const s=e.target.closest('.sb');if(!s)return;
@@ -497,30 +497,30 @@ $('modes').addEventListener('click',e=>{const c=e.target.closest('[data-m]');if(
 $('resumeBtn').onclick=()=>go('quiz');
 
 function confirmDelete(b){
-  sheet(`<h2>Удалить «${esc(b.name)}»?</h2>
-    <p>${b.builtin?'Тест пропадёт из списка на этом устройстве. Вернуть его можно кнопкой «Вернуть удалённые тесты».':'Загруженный файл удалится с этого устройства вместе с прогрессом.'}</p>
-    <div class="row"><button class="btn sec" data-close>Отмена</button><button class="btn" id="delYes">Удалить</button></div>`);
-  $('delYes').onclick=()=>{delBank(b);closeSheet();loadBanks();toast('Тест удалён')};
+  sheet(`<h2>«${esc(b.name)}» нест карда шавад?</h2>
+    <p>${b.builtin?'Тест аз рӯйхати ҳамин дастгоҳ нест мешавад. Бо тугмаи «Баргардондани тестҳои нестшуда» онро баргардондан мумкин аст.':'Файли боршуда бо пешрафт аз ҳамин дастгоҳ нест мешавад.'}</p>
+    <div class="row"><button class="btn sec" data-close>Бекор</button><button class="btn" id="delYes">Нест кардан</button></div>`);
+  $('delYes').onclick=()=>{delBank(b);closeSheet();loadBanks();toast('Тест нест карда шуд')};
 }
 
 /* ================= upload ================= */
 async function handleFiles(files){
   for(const f of files){
     let res;
-    try{res=parse(await readFile(f))}catch(err){toast('Не получилось прочитать файл: '+err.message);continue}
+    try{res=parse(await readFile(f))}catch(err){toast('Файлро хондан нашуд: '+err.message);continue}
     if(!res.good.length){
-      sheet(`<h2>Вопросы не найдены</h2><p>В файле «${esc(f.name)}» нет вопросов в понятном формате. Подходит так: «@вопрос», «#$правильный», «#неправильный», или так: «1. вопрос», «$B) правильный», «A) неправильный».</p>
-        <button class="btn wide" data-close>Понятно</button>`);continue}
+      sheet(`<h2>Савол ёфт нашуд</h2><p>Дар файли «${esc(f.name)}» саволҳо бо шакли фаҳмо нестанд. Чунин мувофиқ аст: «@савол», «#$дуруст», «#нодуруст», ё чунин: «1. савол», «$B) дуруст», «A) нодуруст».</p>
+        <button class="btn wide" data-close>Фаҳмо</button>`);continue}
     const name=fixTj(f.name).replace(/\.(docx|txt)$/i,'').replace(/^[+\s]+/,'').replace(/[_]+/g,' ').replace(/\s+/g,' ').trim()||'Тест';
     await new Promise(done=>{
-      sheet(`<h2>Найдено ${esc(qWord(res.good.length))}</h2>
-        <p>Как назвать предмет?</p>
-        <input class="field" id="bankName" value="${esc(name)}" maxlength="80" aria-label="Название предмета">
-        ${res.bad?`<div class="warn">${esc(qWord(res.bad))} пропущено: у них нет ответа с #$ или меньше двух вариантов.</div>`:''}
-        <div class="row"><button class="btn sec" data-close>Отмена</button><button class="btn" id="bankSave">Сохранить</button></div>`,done);
+      sheet(`<h2>${esc(qWord(res.good.length))} ёфт шуд</h2>
+        <p>Номи фан чӣ бошад?</p>
+        <input class="field" id="bankName" value="${esc(name)}" maxlength="80" aria-label="Номи фан">
+        ${res.bad?`<div class="warn">${esc(qWord(res.bad))} гузаронида шуд: ҷавоби бо #$ надоранд ё камтар аз ду вариант доранд.</div>`:''}
+        <div class="row"><button class="btn sec" data-close>Бекор</button><button class="btn" id="bankSave">Нигоҳ доштан</button></div>`,done);
       $('bankSave').onclick=()=>{
-        try{const id=saveBank($('bankName').value.trim()||name,res.good,f.name);sel=[id];LS.set('tq-sel',sel);closeSheet();loadBanks();toast('Тест добавлен')}
-        catch(err){toast('Не сохранилось: '+err.message)}
+        try{const id=saveBank($('bankName').value.trim()||name,res.good,f.name);sel=[id];LS.set('tq-sel',sel);closeSheet();loadBanks();toast('Тест илова шуд')}
+        catch(err){toast('Нигоҳ дошта нашуд: '+err.message)}
       };
     });
   }
@@ -535,7 +535,7 @@ dr.ondrop=e=>{e.preventDefault();dr.classList.remove('on');handleFiles([...e.dat
 
 /* ================= start a test ================= */
 async function start(opts={}){
-  const ids=opts.ids||sel;if(!ids.length)return toast('Выбери предмет');
+  const ids=opts.ids||sel;if(!ids.length)return toast('Фанро интихоб кунед');
   const m=opts.mode||mode,chosen=banks.filter(b=>ids.includes(b.id));
   let pool=[];
   try{
@@ -546,11 +546,11 @@ async function start(opts={}){
       if(seen.size>=qs.length){seen=new Set();LS.set('tq-seen-'+b.id,[])}
       qs.forEach((q,i)=>pool.push({b:b.id,i,q,f:seen.has(i)?0:1}));
     }
-  }catch{return toast('Не удалось загрузить вопросы. Проверь интернет.')}
-  if(!pool.length)return toast('Нет вопросов для теста');
+  }catch{return toast('Саволҳо бор нашуданд. Интернетро санҷед.')}
+  if(!pool.length)return toast('Барои тест савол нест');
   const n=opts.n??(count||pool.length);
   const pick=shuffle(pool.filter(p=>p.f)).concat(shuffle(pool.filter(p=>!p.f))).slice(0,n);
-  S={title:opts.title||(m==='wrong'?'Мои ошибки':chosen.map(b=>b.name).join(', ')),mode:m,cur:0,ms:0,done:false,
+  S={title:opts.title||(m==='wrong'?'Хатоҳои ман':chosen.map(b=>b.name).join(', ')),mode:m,cur:0,ms:0,done:false,
     items:pick.map(p=>{
       const order=shuffle(p.q.o.map((_,k)=>k)),ca=[].concat(p.q.a);
       return{b:p.b,i:p.i,q:p.q.q,o:order.map(k=>p.q.o[k]),a:ca.map(k=>order.indexOf(k)).sort((x,y)=>x-y),pick:null}
@@ -568,11 +568,11 @@ function runClock(on){
 }
 function drawQuiz(){
   const it=S.items[S.cur],answered=S.items.filter(x=>x.pick).length;
-  $('qn').textContent=`${S.cur+1} из ${S.items.length}`;
+  $('qn').textContent=`${S.cur+1} аз ${S.items.length}`;
   $('qtime').textContent=mmss(S.ms);
   $('qbar').style.width=answered/S.items.length*100+'%';
   const b=banks.find(x=>x.id===it.b);
-  $('qsub').textContent=b&&S.title.includes(',')?b.name:`Вопрос ${S.cur+1}`;
+  $('qsub').textContent=b&&S.title.includes(',')?b.name:`Саволи ${S.cur+1}`;
   $('qt').textContent=it.q;
   $('qo').innerHTML=it.o.map((t,k)=>`<button class="opt" data-k="${k}" aria-pressed="${!!it.pick?.includes(k)}"><span class="k">${LETTERS[k]||k+1}</span><span>${esc(t)}</span></button>`).join('');
   drawBar();
@@ -588,21 +588,21 @@ $('qo').addEventListener('click',e=>{
   $('qbar').style.width=S.items.filter(x=>x.pick).length/S.items.length*100+'%';
 });
 function move(d){const n=S.cur+d;if(n<0||n>=S.items.length)return;S.cur=n;saveS();drawQuiz();window.scrollTo({top:0})}
-$('exit').onclick=()=>{saveS();go('home');toast('Тест сохранён, его можно продолжить')};
+$('exit').onclick=()=>{saveS();go('home');toast('Тест нигоҳ дошта шуд, онро идома додан мумкин аст')};
 $('gridBtn').onclick=openGrid;
 function openGrid(){
   const left=S.items.filter(x=>!x.pick).length;
-  sheet(`<h2>Все вопросы</h2><p>Отвечено ${S.items.length-left} из ${S.items.length}. Нажми на номер, чтобы перейти.</p>
+  sheet(`<h2>Ҳамаи саволҳо</h2><p>Ҷавоб дода шуд ${S.items.length-left} аз ${S.items.length}. Барои гузаштан рақамро пахш кунед.</p>
     <div class="grid">${S.items.map((x,i)=>`<button class="gn${x.pick?' a':''}${i===S.cur?' c':''}" data-g="${i}">${i+1}</button>`).join('')}</div>
-    <button class="btn wide" id="gFinish">Завершить тест</button>`);
+    <button class="btn wide" id="gFinish">Анҷоми тест</button>`);
   $('sheet').querySelector('.grid').onclick=e=>{const g=e.target.closest('[data-g]');if(g){S.cur=+g.dataset.g;saveS();closeSheet();drawQuiz();window.scrollTo({top:0})}};
   $('gFinish').onclick=()=>{closeSheet();askFinish()};
 }
 function askFinish(){
   const left=S.items.filter(x=>!x.pick).length;
   if(!left)return finish();
-  sheet(`<h2>Завершить тест?</h2><p>Без ответа ${esc(qWord(left))}. Они будут засчитаны как ошибки.</p>
-    <div class="row"><button class="btn sec" id="fBack">К вопросам</button><button class="btn" id="fYes">Завершить</button></div>`);
+  sheet(`<h2>Тест анҷом дода шавад?</h2><p>Бе ҷавоб ${esc(qWord(left))}. Онҳо ҳамчун хато ҳисоб мешаванд.</p>
+    <div class="row"><button class="btn sec" id="fBack">Ба саволҳо</button><button class="btn" id="fYes">Анҷом додан</button></div>`);
   $('fBack').onclick=()=>{closeSheet();const i=S.items.findIndex(x=>!x.pick);if(i>=0){S.cur=i;drawQuiz()}};
   $('fYes').onclick=()=>{closeSheet();finish()};
 }
@@ -624,29 +624,29 @@ function finish(){
 /* ================= results ================= */
 function drawRes(){
   const tot=S.items.length,right=S.items.filter(isRight).length,skip=S.items.filter(x=>!x.pick).length,pct=Math.round(right/tot*100);
-  $('rTitle').textContent=pct>=90?'Отлично!':pct>=70?'Хорошо':pct>=50?'Неплохо':'Надо повторить';
+  $('rTitle').textContent=pct>=90?'Аъло!':pct>=70?'Хуб':pct>=50?'Бад не':'Бояд такрор кард';
   $('rSub').textContent=S.title;
   $('ring').style.setProperty('--p',pct);
   $('rPct').textContent=pct+'%';
-  $('rStats').innerHTML=`<span><b>${right}</b>верно из ${tot}</span><span><b>${tot-right-skip}</b>ошибок</span>${skip?`<span><b>${skip}</b>без ответа</span>`:''}<span><b>${mmss(S.ms)}</b>время</span>`;
+  $('rStats').innerHTML=`<span><b>${right}</b>дуруст аз ${tot}</span><span><b>${tot-right-skip}</b>хато</span>${skip?`<span><b>${skip}</b>бе ҷавоб</span>`:''}<span><b>${mmss(S.ms)}</b>вақт</span>`;
   $('rWrong').classList.toggle('hide',right===tot);
-  $('rWrong').textContent=`Повторить ошибки (${tot-right})`;
+  $('rWrong').textContent=`Такрори хатоҳо (${tot-right})`;
   for(const c of document.querySelectorAll('[data-f]'))c.setAttribute('aria-pressed',c.dataset.f===filter);
   const list=S.items.map((x,i)=>({x,i})).filter(({x})=>filter==='all'||!isRight(x));
   $('rList').innerHTML=list.length?list.map(({x,i})=>{
-    const ok=isRight(x),tag=ok?'<span class="tag">верно</span>':x.pick?'<span class="tag x">ошибка</span>':'<span class="tag s">без ответа</span>';
+    const ok=isRight(x),tag=ok?'<span class="tag">дуруст</span>':x.pick?'<span class="tag x">хато</span>':'<span class="tag s">бе ҷавоб</span>';
     return `<div class="rv"><p class="qsub">${i+1}. ${tag}</p><p class="qt">${esc(x.q)}</p>${x.o.map((t,k)=>{
       const c=x.a.includes(k),p=!!x.pick?.includes(k);
       const cls=c&&p?'ok':p?'bad':c?'ok miss':'';
-      const note=c&&p?'':p?'твой ответ':c?'правильный ответ':'';
+      const note=c&&p?'':p?'ҷавоби шумо':c?'ҷавоби дуруст':'';
       return `<div class="ro ${cls}"><span class="m">${c?'✓':p?'✕':LETTERS[k]||''}</span><span>${note?`<span class="w">${note}</span>`:''}${esc(t)}</span></div>`}).join('')}</div>`}).join('')
-    :'<p class="empty">Ошибок нет, всё верно.</p>';
+    :'<p class="empty">Хато нест, ҳама дуруст.</p>';
   drawBar();
 }
 document.querySelector('#res .chips').onclick=e=>{const c=e.target.closest('[data-f]');if(c){filter=c.dataset.f;drawRes()}};
 $('rWrong').onclick=()=>{
   const only={};for(const x of S.items)if(!isRight(x))(only[x.b]??=[]).push(x.i);
-  start({ids:Object.keys(only),mode:'wrong',only,n:Infinity,title:'Работа над ошибками'});
+  start({ids:Object.keys(only),mode:'wrong',only,n:Infinity,title:'Кор бо хатоҳо'});
 };
 $('rNew').onclick=()=>go('home');
 
@@ -654,18 +654,18 @@ $('rNew').onclick=()=>go('home');
 function drawBar(){
   const b=$('barIn');
   if(view==='home'){
-    b.innerHTML=`<button class="btn" id="go" ${sel.length&&banks.length?'':'disabled'}>Начать тест</button>`;
-    $('go').onclick=()=>{if(S&&!S.done){sheet(`<h2>Начать новый тест?</h2><p>Незаконченный тест будет сброшен.</p>
-      <div class="row"><button class="btn sec" id="nRes">Продолжить старый</button><button class="btn" id="nNew">Начать новый</button></div>`);
+    b.innerHTML=`<button class="btn" id="go" ${sel.length&&banks.length?'':'disabled'}>Оғози тест</button>`;
+    $('go').onclick=()=>{if(S&&!S.done){sheet(`<h2>Тести нав оғоз шавад?</h2><p>Тести нотамом бекор мешавад.</p>
+      <div class="row"><button class="btn sec" id="nRes">Идомаи тести кӯҳна</button><button class="btn" id="nNew">Оғози тести нав</button></div>`);
       $('nRes').onclick=()=>{closeSheet();go('quiz')};$('nNew').onclick=()=>{closeSheet();start()}}else start()};
   }else if(view==='quiz'){
     const last=S.cur===S.items.length-1;
-    b.innerHTML=`<button class="btn out" id="prev" ${S.cur?'':'disabled'} style="flex:0 0 34%">Назад</button>
-      <button class="btn" id="next">${last?'Завершить':'Дальше'}</button>`;
+    b.innerHTML=`<button class="btn out" id="prev" ${S.cur?'':'disabled'} style="flex:0 0 34%">Қаблӣ</button>
+      <button class="btn" id="next">${last?'Анҷом':'Баъдӣ'}</button>`;
     $('prev').onclick=()=>move(-1);
     $('next').onclick=()=>last?askFinish():move(1);
   }else{
-    b.innerHTML=`<button class="btn sec" id="home2">На главную</button>`;
+    b.innerHTML=`<button class="btn sec" id="home2">Ба саҳифаи асосӣ</button>`;
     $('home2').onclick=()=>go('home');
   }
 }
@@ -708,12 +708,12 @@ const inFrame=(()=>{try{return top!==self}catch{return true}})();
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(!LS.get('tq-noinstall',false))$('install').classList.remove('hide')});
 $('installBtn').onclick=async()=>{
   if(installEvt){installEvt.prompt();await installEvt.userChoice;installEvt=null;$('install').classList.add('hide');return}
-  sheet(`<h2>Как поставить на iPhone</h2><p>Внизу Safari нажми «Поделиться» (квадрат со стрелкой), потом «На экран "Домой"» и «Добавить».</p>
-    <div class="row"><button class="btn sec" id="noInst">Больше не показывать</button><button class="btn" data-close>Понятно</button></div>`);
+  sheet(`<h2>Чӣ тавр ба iPhone насб кард</h2><p>Дар поёни Safari «Поделиться» / «Share»-ро (мураббаъ бо тир) пахш кунед, баъд «На экран "Домой"» / «Add to Home Screen» ва «Добавить» / «Add».</p>
+    <div class="row"><button class="btn sec" id="noInst">Дигар нишон надеҳ</button><button class="btn" data-close>Фаҳмо</button></div>`);
   $('noInst').onclick=()=>{LS.set('tq-noinstall',true);$('install').classList.add('hide');closeSheet()};
 };
 if(!standalone&&!inFrame&&/iPhone|iPad|iPod/.test(navigator.userAgent)&&!LS.get('tq-noinstall',false)){
-  $('install').classList.remove('hide');$('installBtn').textContent='Как?';
+  $('install').classList.remove('hide');$('installBtn').textContent='Чӣ тавр?';
 }
 addEventListener('appinstalled',()=>$('install').classList.add('hide'));
 if('serviceWorker' in navigator&&!inFrame){
@@ -724,7 +724,7 @@ if('serviceWorker' in navigator&&!inFrame){
   /* a new version took over: reload once so it shows right away (not in the middle of a test) */
   navigator.serviceWorker.addEventListener('controllerchange',()=>{
     if(!hadSW||reloaded)return;reloaded=true;
-    if(view==='quiz'){saveS();toast('Сайт обновился. Новая версия откроется после теста.')}else location.reload();
+    if(view==='quiz'){saveS();toast('Сомона нав шуд. Версияи нав баъди тест кушода мешавад.')}else location.reload();
   });
 }
 
@@ -744,12 +744,12 @@ async function ensureOffline(){
     for(const u of urls){
       if(!(await has(u))&&navigator.onLine){try{await fetch(u)}catch{}}
       if(await has(u))done++;
-      el.classList.remove('hide','ok');el.textContent=`Сохраняю тесты на телефон для работы без интернета… ${done} из ${urls.length}`;
+      el.classList.remove('hide','ok');el.textContent=`Тестҳо барои кор бе интернет ба телефон нигоҳ дошта мешаванд… ${done} аз ${urls.length}`;
     }
     const all=done===urls.length;
     el.classList.toggle('ok',all);
-    el.textContent=all?`Все ${urls.length} тестов сохранены на телефоне и работают без интернета.`
-      :`Сохранено ${done} из ${urls.length} тестов. Остальные сохранятся, когда появится интернет.`;
+    el.textContent=all?`Ҳамаи ${urls.length} тест дар телефон нигоҳ дошта шуданд ва бе интернет кор мекунанд.`
+      :`${done} аз ${urls.length} тест нигоҳ дошта шуд. Боқимонда ҳангоми пайдо шудани интернет нигоҳ дошта мешаванд.`;
   }finally{offBusy=false}
 }
 addEventListener('online',ensureOffline);
