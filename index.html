@@ -275,6 +275,8 @@ function parse(lines){
     else if(m){if(m[1]||m[2])cur.a.push(cur.o.length);cur.o.push(m[3].trim())}
     /* a stray "$D text" line among # options is a typo in some files: keep it as its own (wrong) option */
     else if(hash&&cur.o.length&&/^\$\s*[A-Za-zА-Яа-я]\s+\S/.test(l))cur.o.push(l.replace(/^\$\s*[A-Za-zА-Яа-я]\s+/,''))
+    /* same for a stray lettered line like "Б) text" among # options: its own (wrong) option */
+    else if(hash&&cur.o.length&&/^[A-Za-zА-Яа-я]\)\s*\S/.test(l))cur.o.push(l.replace(/^[A-Za-zА-Яа-я]\)\s*/,''))
     else if(cur.o.length)cur.o[cur.o.length-1]+=' '+l;else cur.q+=' '+l;
   }
   const good=qs.filter(q=>q.q&&q.o.length>1&&q.a.length).map(q=>({q:q.q,o:q.o,a:q.a.length===1?q.a[0]:q.a}));
