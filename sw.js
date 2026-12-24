@@ -1,5 +1,5 @@
 // Offline cache. Bump VERSION whenever files change so phones pick up the update.
-const VERSION = 'v12';
+const VERSION = 'v13';
 const CORE = ['./', 'index.html', 'jszip.min.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png',
   'banks/index.json', 'banks/schedule.json'];
@@ -39,7 +39,8 @@ self.addEventListener('fetch', e => {
   e.respondWith((async () => {
     const c = await caches.open(VERSION);
     const saved = await c.match(e.request, {ignoreSearch: true});
-    const net = fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; });
+    // no-cache: always ask GitHub for the newest file (its CDN otherwise serves up to 10 min old copies)
+    const net = fetch(e.request.url, {cache: 'no-cache'}).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; });
     if (!saved) return net.catch(async () => (await c.match('index.html')) || Response.error());
     const slow = new Promise(res => setTimeout(() => res(saved), 4000));
     return Promise.race([net.catch(() => saved), slow]);
