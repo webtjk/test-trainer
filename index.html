@@ -175,6 +175,63 @@ details ul{margin:0;padding-left:20px}
 .hist i{flex:1;max-width:22px;border-radius:4px 4px 0 0;background:var(--sky);min-height:3px}
 .toast{position:fixed;left:50%;top:calc(14px + var(--safe-t));transform:translateX(-50%);background:#fff;color:#0a2540;padding:10px 16px;border-radius:12px;font-weight:600;z-index:30;box-shadow:0 6px 24px #0005;max-width:calc(100% - 32px)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.btn:active{transform:none}}
+
+/* ===== compact home (v2) ===== */
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 12px}
+.top h1{font-size:clamp(26px,6vw,34px);margin:0}
+.off{font-size:12px;color:var(--soft);display:flex;gap:6px;align-items:center;margin:0;text-align:right;max-width:46%}
+.off.ok::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:#3ddc97}
+.mini{display:flex;align-items:center;gap:10px;background:#ffffff14;border-radius:14px;padding:8px 8px 8px 14px;margin-bottom:10px;font-size:14px;color:var(--soft)}
+.mini b{color:#fff}.mini span{flex:1}.mini small{display:block;font-size:13px}
+.mini.res{background:var(--sky);color:#0a2540}.mini.res b{color:#0a2540}
+.mbtn{flex:none;min-height:40px;padding:0 14px;border-radius:10px;background:var(--pink);color:#fff;font-weight:700;font-size:15px}
+.mini.res .mbtn{background:#0a2540}
+.x{flex:none;width:36px;height:36px;border-radius:10px;color:var(--soft);font-size:16px}
+/* exam strip */
+#exams{margin-bottom:14px}
+.nx{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 2px 8px;color:var(--soft);font-size:14px}
+.nx b{color:#fff;font-size:15px}
+.strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 6px;margin:0 -2px;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.dc{flex:0 0 112px;scroll-snap-align:start;text-align:left;background:var(--card);color:var(--cink);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:2px;min-height:104px;border:2px solid transparent}
+.dc .d{font-size:13px;color:var(--muted);font-weight:700}
+.dc .n{font-weight:700;font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;flex:1}
+.dc .l{font-size:12px;font-weight:800;align-self:flex-start;padding:2px 7px;border-radius:6px;background:var(--tint)}
+.dc.soon .l{background:var(--pink);color:#fff}
+.dc.next{border-color:var(--pink)}
+.dc.past{opacity:.45}
+.dc[aria-pressed=true]{background:color-mix(in srgb,var(--pink) 12%,var(--card))}
+.rt{font-size:12px;color:var(--soft);margin:2px 2px 0}
+/* subjects as compact radio rows */
+.subj{gap:6px}
+.sb{padding:10px 12px;gap:12px;border-width:2px}
+.sb .tick{border-radius:50%;width:22px;height:22px}
+.sb[aria-pressed=true] .tick::after{width:10px;height:6px;border-width:2.5px}
+.sb .nm{font-size:16px}
+.sb small{font-size:13px;margin-top:1px}
+.sb .meter{height:4px;margin-top:6px}
+.sb .exl{color:var(--muted);font-weight:600}
+.sb .exl.soon{color:var(--pinkd)}
+/* segmented controls */
+.set{padding:14px}
+.seg{display:flex;background:var(--tint);border-radius:12px;padding:4px;gap:4px;margin-bottom:8px}
+.seg button{flex:1;min-height:42px;border-radius:9px;font-weight:700;font-size:15px;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--cink);box-shadow:0 1px 4px #0a254026}
+.seg button:disabled{opacity:.4}
+.set .note{margin:0 2px 10px;font-size:13px}
+#counts{grid-template-columns:repeat(5,minmax(0,1fr))}
+#customChip{grid-column:auto}
+#counts .chip{min-height:42px}
+.set #setNote{margin:10px 2px 0}
+.drop{padding:12px;margin-bottom:8px}
+.plus{width:38px;height:38px;font-size:22px}
+@media(min-width:900px){
+  main{max-width:1120px}
+  .cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
+  .colB{position:sticky;top:16px}
+  .bar{left:auto;right:max(16px,calc((100vw - 1120px)/2 + 16px));width:min(420px,calc((100vw - 32px)*.42));background:none;padding-bottom:20px}
+  .bar>div{max-width:none}
+}
 </style>
 </head>
 <body>
@@ -182,70 +239,75 @@ details ul{margin:0;padding-left:20px}
 
 <!-- HOME -->
 <section id="home">
-  <h1>Машқи тестҳо</h1>
-  <p class="lead">Фан ва шумораи саволҳоро интихоб кунед. Ҷавобҳои дуруст ва таҳлили хатоҳо танҳо дар охир нишон дода мешаванд, мисли имтиҳони ҳақиқӣ.</p>
+  <header class="top">
+    <h1>Машқи тестҳо</h1>
+    <p class="off hide" id="offline"></p>
+  </header>
 
-  <div id="resume" class="card resume hide">
-    <div><b>Тести нотамом</b><small id="resumeTxt"></small></div>
-    <button class="btn" id="resumeBtn">Идома додан</button>
+  <div id="install" class="mini hide">
+    <span><b>Ба экрани телефон гузоред</b> — бе интернет кор мекунад</span>
+    <button class="mbtn" id="installBtn">Насб</button>
+    <button class="x" id="installX" aria-label="Пинҳон кардан">✕</button>
   </div>
 
-  <div id="install" class="card resume hide">
-    <div><b>Ба телефон насб кунед</b><small id="installTxt">Нишона дар экран пайдо мешавад ва бе интернет кор мекунад</small></div>
-    <button class="btn" id="installBtn">Насб кардан</button>
+  <div id="resume" class="mini res hide">
+    <span><b>Тести нотамом</b> <small id="resumeTxt"></small></span>
+    <button class="mbtn" id="resumeBtn">Идома</button>
   </div>
 
-  <div id="exams" class="hide"></div>
+  <div class="cols">
+  <div class="colA">
+    <section id="exams" class="hide" aria-label="Ҷадвали имтиҳонҳо"></section>
 
-  <div class="card" id="subjCard">
-    <div class="head"><h2>Фанҳо</h2><button class="link" id="manage">Тағйир додан</button></div>
-    <div id="subj" class="subj"><p class="empty">Боргирӣ…</p></div>
-    <p class="offline hide" id="offline"></p>
-  </div>
-
-  <div class="card">
-    <p class="lbl">Шакл</p>
-    <div class="chips" id="styles">
-      <button class="chip" data-s="exam">Имтиҳон</button>
-      <button class="chip" data-s="learn">Омӯзиш</button>
+    <div class="card" id="subjCard">
+      <div class="head"><h2>Фанро интихоб кунед</h2><button class="link" id="manage">Тағйир</button></div>
+      <div id="subj" class="subj"><p class="empty">Боргирӣ…</p></div>
     </div>
-    <p class="note" id="styleNote"></p>
-    <p class="lbl">Кадом саволҳо</p>
-    <div class="chips" id="modes">
-      <button class="chip" data-m="new">Тасодуфӣ</button>
-      <button class="chip" data-m="part">Бо қисмҳо</button>
-      <button class="chip" data-m="wrong" id="wrongChip">Хатоҳои ман</button>
-    </div>
-    <div class="chips parts hide" id="parts"></div>
-    <div id="countBox">
-    <p class="lbl">Чанд савол</p>
-    <div class="chips" id="counts">
-      <button class="chip" data-n="10">10</button>
-      <button class="chip" data-n="25">25</button>
-      <button class="chip" data-n="50">50</button>
-      <button class="chip" data-n="0">Ҳама</button>
-      <label class="chip" id="customChip"><input id="custom" type="number" inputmode="numeric" min="1" max="999" placeholder="ё шумораи дигар" aria-label="Шумораи дигар"></label>
-    </div>
-    </div>
-    <p class="note" id="setNote"></p>
   </div>
 
-  <div class="drop" id="drop" tabindex="0" role="button">
-    <span class="plus">+</span>
-    <span><b>Тести худро илова кунед</b>Файли .docx ё .txt бо саволҳо</span>
+  <div class="colB">
+    <div class="card set" id="setCard">
+      <div class="seg" id="styles" role="group" aria-label="Шакл">
+        <button data-s="exam">Имтиҳон</button>
+        <button data-s="learn">Омӯзиш</button>
+      </div>
+      <p class="note" id="styleNote"></p>
+      <div class="seg" id="modes" role="group" aria-label="Кадом саволҳо">
+        <button data-m="new">Тасодуфӣ</button>
+        <button data-m="part">Қисмҳо</button>
+        <button data-m="wrong" id="wrongChip">Хатоҳо</button>
+      </div>
+      <div class="chips parts hide" id="parts"></div>
+      <div id="countBox">
+        <div class="chips" id="counts">
+          <button class="chip" data-n="10">10</button>
+          <button class="chip" data-n="25">25</button>
+          <button class="chip" data-n="50">50</button>
+          <button class="chip" data-n="0">Ҳама</button>
+          <label class="chip" id="customChip"><input id="custom" type="number" inputmode="numeric" min="1" max="999" placeholder="дигар" aria-label="Шумораи дигар"></label>
+        </div>
+      </div>
+      <p class="note" id="setNote"></p>
+    </div>
+
+    <div class="drop" id="drop" tabindex="0" role="button">
+      <span class="plus">+</span>
+      <span><b>Тести худро илова кунед</b>Файли .docx ё .txt</span>
+    </div>
+    <input id="file" type="file" accept=".docx,.doc,.txt" multiple class="hide">
+    <details>
+      <summary>Кадом шакли файл мувофиқ аст</summary>
+      <ul>
+        <li><code>@</code> пеш аз савол (ё рақам, масалан <code>151.</code>)</li>
+        <li><code>#$</code> пеш аз ҷавоби дуруст, метавонад якчанд бошад</li>
+        <li><code>#</code> пеш аз ҷавобҳои дигар</li>
+        <li>Ё чунин: <code>1. савол</code>, вариантҳо <code>A)</code> … <code>E)</code>, дуруст бо <code>$</code>, масалан <code>$B)</code></li>
+        <li>Файлҳо бо ҳарфи кӯҳнаи «Times New Roman Tj» худ ба худ ислоҳ мешаванд</li>
+      </ul>
+    </details>
+    <p class="ver">Версияи сомона: 25 декабри 2026 (2)</p>
   </div>
-  <input id="file" type="file" accept=".docx,.doc,.txt" multiple class="hide">
-  <details>
-    <summary>Кадом шакли файл мувофиқ аст</summary>
-    <ul>
-      <li><code>@</code> пеш аз савол (ё рақам, масалан <code>151.</code>)</li>
-      <li><code>#$</code> пеш аз ҷавоби дуруст, метавонад якчанд бошад</li>
-      <li><code>#</code> пеш аз ҷавобҳои дигар</li>
-      <li>Ё чунин: <code>1. савол</code>, вариантҳо <code>A)</code> … <code>E)</code>, дуруст бо <code>$</code>, масалан <code>$B)</code></li>
-      <li>Файлҳо бо ҳарфи кӯҳнаи «Times New Roman Tj» худ ба худ ислоҳ мешаванд</li>
-    </ul>
-  </details>
-  <p class="ver">Версияи сомона: 25 декабри 2026</p>
+  </div>
 </section>
 
 <!-- QUIZ -->
@@ -433,31 +495,26 @@ function drawExams(){
   if(!sched?.items?.length){el.classList.add('hide');return}
   const list=sched.items.map(it=>({it,s:examState(it)})).sort((a,b)=>a.it.date.localeCompare(b.it.date));
   const next=list.find(x=>!x.s.past);
-  let html='';
+  let head='';
   if(next){
-    const {it,s}=next,p=dParts(it.date),ms=Math.max(0,s.ms||0);
-    const dd=Math.floor(ms/DAY),hh=Math.floor(ms%DAY/36e5),mm=Math.floor(ms%36e5/6e4);
-    html+=`<div class="next"><small>Имтиҳони навбатӣ</small><p class="big">${esc(it.name)}</p>
-      <p class="when">${s.now?'Ҳозир мегузарад':`${p.d} ${MON[p.m-1]}, ${WD[p.wd]}, ${esc(sched.start)}`} · ${esc(sched.room)}</p>
-      ${s.now?'':`<div class="cd"><span><b>${dd}</b><i>рӯз</i></span><span><b>${hh}</b><i>соат</i></span><span><b>${mm}</b><i>дақиқа</i></span></div>`}
-      <button class="btn" data-train="${esc(it.banks.join(','))}">Машқ аз ҳамин фан</button></div>`;
+    const {it,s}=next,ms=Math.max(0,s.ms||0),dd=Math.floor(ms/DAY),hh=Math.floor(ms%DAY/36e5),mm=Math.floor(ms%36e5/6e4);
+    const left=s.now?'ҳозир мегузарад':dd?`баъди ${dd} рӯз ${hh} соат`:`баъди ${hh} соат ${mm} дақиқа`;
+    head=`<p class="nx"><span>Навбатӣ: <b>${esc(it.name.split(',')[0])}</b></span><span>${esc(left)}</span></p>`;
   }
-  html+=`<div class="card"><div class="head"><h2>Ҷадвали имтиҳонҳо</h2></div>
-    ${list.map(({it,s})=>{const p=dParts(it.date);return `<button class="ex${s.past?' past':''}${!s.past&&s.dd<=3?' soon':''}" data-train="${esc(it.banks.join(','))}">
-      <span class="dt"><span><b>${p.d}</b><i>${MON3[p.m-1]}</i></span></span>
-      <span style="flex:1"><span class="nm">${esc(it.name)}</span><small>${esc(WD[p.wd])} · ${esc(it.teacher)}</small></span>
-      <span class="lf">${esc(s.txt)}</span></button>`}).join('')}
-    <p class="retake">${esc(sched.title)}. Ҳамаи имтиҳонҳо ${esc(sched.type.toLowerCase())}, аз ${esc(sched.start)} то ${esc(sched.end)}, синфхона ${esc(sched.room)}. Вақти Душанбе. Имтиҳони такрорӣ: Fx ${fmtD(sched.fx)}, F ${fmtD(sched.f)}.</p></div>`;
-  el.innerHTML=html;el.classList.remove('hide');
+  const selKey=sel.join(',');
+  el.innerHTML=head+`<div class="strip" id="strip">${list.map(({it,s})=>{const p=dParts(it.date);
+    return `<button class="dc${s.past?' past':''}${next&&it===next.it?' next':''}${!s.past&&s.dd<=3?' soon':''}" data-train="${esc(it.banks.join(','))}" aria-pressed="${it.banks.join(',')===selKey}">
+      <span class="d">${p.d} ${MON3[p.m-1]} · ${esc(WD[p.wd].slice(0,3))}</span><span class="n">${esc(it.name)}</span><span class="l">${esc(s.txt)}</span></button>`}).join('')}</div>
+    <p class="rt">${esc(sched.start)}–${esc(sched.end)}, синфхона ${esc(sched.room)} · такрорӣ: Fx ${fmtD(sched.fx)}, F ${fmtD(sched.f)}</p>`;
+  el.classList.remove('hide');
+  if(!drawExams.scrolled&&next){drawExams.scrolled=true;const n=el.querySelector('.dc.next');if(n)requestAnimationFrame(()=>{const st=$('strip');st.scrollLeft=n.offsetLeft-st.offsetLeft-2})}
 }
 const fmtD=iso=>{const p=dParts(iso);return `${p.d} ${MON[p.m-1]} ${p.y}`};
 $('exams').addEventListener('click',e=>{
   const b=e.target.closest('[data-train]');if(!b)return;
   const ids=b.dataset.train.split(',').filter(id=>banks.some(x=>x.id===id));
   if(!ids.length)return toast('Ин тест дар рӯйхат нест. Тестҳои нестшударо баргардонед.');
-  sel=ids;LS.set('tq-sel',sel);mode='new';LS.set('tq-mode',mode);drawHome();
-  $('subjCard').scrollIntoView({behavior:'smooth',block:'start'});
-  toast('Интихоб шуд: '+banks.filter(x=>ids.includes(x.id)).map(x=>x.name).join(', '));
+  sel=ids;LS.set('tq-sel',sel);if(mode==='part'&&ids.length>1){mode='new';LS.set('tq-mode',mode)}drawHome();
 });
 setInterval(()=>{if(view==='home'&&!document.hidden)drawExams()},30000);
 
@@ -470,17 +527,17 @@ function drawHome(){
   el.innerHTML=banks.length?sorted.map(b=>{
     const it=examOf(b.id),es=it&&examState(it),ep=it&&dParts(it.date);
     const seen=Math.min(store.seen(b.id).length,b.count),w=store.wrong(b.id).length,h=store.hist(b.id),last=h[h.length-1];
-    const info=[qWord(b.count),`гузашта ${Math.round(seen/b.count*100)}%`];
+    const info=[`${b.count} савол`,`${Math.round(seen/b.count*100)}%`];
     if(last)info.push(`охирин ${last.r}/${last.n}`);
     if(w)info.push(`хато ${w}`);
     return `<div class="row"><button class="sb" data-id="${esc(b.id)}" aria-pressed="${sel.includes(b.id)}">
       <span class="tick"></span>
-      <span style="flex:1"><span class="nm">${esc(b.name)}</span>${it?`<small class="exl">Имтиҳон ${ep.d} ${MON3[ep.m-1]} · ${esc(es.txt)}</small>`:''}<small>${esc(info.join(' · '))}</small>${b.file?`<small class="fn">Файл: ${esc(b.file)}</small>`:''}
+      <span style="flex:1"><span class="nm">${esc(b.name)}</span><small>${it?`<span class="exl${!es.past&&es.dd<=3?' soon':''}">${ep.d} ${MON3[ep.m-1]} · ${esc(es.txt)}</span> · `:''}${esc(info.join(' · '))}</small>${managing&&b.file?`<small class="fn">Файл: ${esc(b.file)}</small>`:''}
       <span class="meter"><i style="width:${seen/b.count*100}%"></i></span></span></button>
       ${managing?`<button class="del" data-del="${esc(b.id)}">Нест кардан</button>`:''}</div>`}).join('')
     :hiddenCount?'<p class="empty">Шумо ҳамаи тестҳоро аз рӯйхат нест кардед. Онҳоро баргардондан мумкин аст.</p>':'<p class="empty">Ҳоло холӣ аст. Дар поён файли тестро илова кунед.</p>';
   if(hiddenCount)el.insertAdjacentHTML('beforeend',`<button class="btn sec" id="restore">Баргардондани тестҳои нестшуда (${hiddenCount})</button>`);
-  $('manage').textContent=managing?'Тайёр':'Тағйир додан';
+  $('manage').textContent=managing?'Тайёр':'Тағйир';
   $('manage').classList.toggle('hide',!banks.length&&!hiddenCount);
 
   // count chips
@@ -491,7 +548,7 @@ function drawHome(){
   $('customChip').setAttribute('aria-pressed',!preset);
   if(!preset&&document.activeElement!==$('custom'))$('custom').value=count;
   if(preset&&document.activeElement!==$('custom'))$('custom').value='';
-  $('wrongChip').textContent=`Хатоҳои ман (${wrongTotal})`;
+  $('wrongChip').textContent=wrongTotal?`Хатоҳо ${wrongTotal}`:'Хатоҳо';
   $('wrongChip').disabled=!wrongTotal;
   if(mode==='wrong'&&!wrongTotal)mode='new';
   for(const c of $('modes').querySelectorAll('[data-m]'))c.setAttribute('aria-pressed',c.dataset.m===mode);
@@ -519,7 +576,9 @@ $('subj').addEventListener('click',e=>{
   const d=e.target.closest('[data-del]');
   if(d){const b=banks.find(x=>x.id===d.dataset.del);if(b)confirmDelete(b);return}
   const s=e.target.closest('.sb');if(!s)return;
-  const id=s.dataset.id;sel=sel.includes(id)?sel.filter(x=>x!==id):[...sel,id];
+  const id=s.dataset.id;
+  /* one tap picks this subject; in "Тағйир" mode several can be combined */
+  sel=managing?(sel.includes(id)?sel.filter(x=>x!==id):[...sel,id]):[id];
   LS.set('tq-sel',sel);drawHome();
 });
 $('manage').onclick=()=>{managing=!managing;drawHome()};
@@ -733,7 +792,8 @@ $('rNew').onclick=()=>go('home');
 function drawBar(){
   const b=$('barIn');
   if(view==='home'){
-    b.innerHTML=`<button class="btn" id="go" ${sel.length&&banks.length?'':'disabled'}>Оғози тест</button>`;
+    const nm=banks.filter(x=>sel.includes(x.id)).map(x=>x.name).join(', ');
+    b.innerHTML=`<button class="btn" id="go" ${sel.length&&banks.length?'':'disabled'}>${nm?`Оғоз: ${esc(nm.length>34?nm.slice(0,32)+'…':nm)}`:'Фанро интихоб кунед'}</button>`;
     $('go').onclick=()=>{if(S&&!S.done){sheet(`<h2>Тести нав оғоз шавад?</h2><p>Тести нотамом бекор мешавад.</p>
       <div class="row"><button class="btn sec" id="nRes">Идомаи тести кӯҳна</button><button class="btn" id="nNew">Оғози тести нав</button></div>`);
       $('nRes').onclick=()=>{closeSheet();go('quiz')};$('nNew').onclick=()=>{closeSheet();start()}}else start()};
@@ -791,6 +851,7 @@ let installEvt=null;
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 const inFrame=(()=>{try{return top!==self}catch{return true}})();
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(!LS.get('tq-noinstall',false))$('install').classList.remove('hide')});
+$('installX').onclick=()=>{LS.set('tq-noinstall',true);$('install').classList.add('hide')};
 $('installBtn').onclick=async()=>{
   if(installEvt){installEvt.prompt();await installEvt.userChoice;installEvt=null;$('install').classList.add('hide');return}
   sheet(`<h2>Чӣ тавр ба iPhone насб кард</h2><p>Дар поёни Safari «Поделиться» / «Share»-ро (мураббаъ бо тир) пахш кунед, баъд «На экран "Домой"» / «Add to Home Screen» ва «Добавить» / «Add».</p>
@@ -829,12 +890,12 @@ async function ensureOffline(){
     for(const u of urls){
       if(!(await has(u))&&navigator.onLine){try{await fetch(u)}catch{}}
       if(await has(u))done++;
-      el.classList.remove('hide','ok');el.textContent=`Тестҳо барои кор бе интернет ба телефон нигоҳ дошта мешаванд… ${done} аз ${urls.length}`;
+      el.classList.remove('hide','ok');el.textContent=`Нигоҳ доштан… ${done}/${urls.length}`;
     }
     const all=done===urls.length;
     el.classList.toggle('ok',all);
-    el.textContent=all?`Ҳамаи ${urls.length} тест дар телефон нигоҳ дошта шуданд ва бе интернет кор мекунанд.`
-      :`${done} аз ${urls.length} тест нигоҳ дошта шуд. Боқимонда ҳангоми пайдо шудани интернет нигоҳ дошта мешаванд.`;
+    el.textContent=all?`Бе интернет кор мекунад`
+      :`Бе интернет: ${done}/${urls.length}`;
   }finally{offBusy=false}
 }
 addEventListener('online',ensureOffline);
