@@ -82,6 +82,18 @@ button:focus-visible,input:focus-visible,summary:focus-visible,.drop:focus-visib
 .retake{font-size:13px;color:var(--muted);margin-top:10px}
 .sb .exl{color:var(--pinkd);font-weight:700}
 .ver{font-size:12px;color:var(--soft);opacity:.7;margin:14px 2px 0}
+.parts{margin-top:10px}
+.parts .chip{display:flex;flex-direction:column;justify-content:center;line-height:1.15;padding:6px 12px;min-width:84px}
+.parts .chip small{font-weight:600;font-size:11px;opacity:.75}
+.hintbtn{margin-top:12px;font-size:15px;font-weight:700;color:var(--pinkd);min-height:40px}
+.hintbox{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--tint);border-left:4px solid var(--sky);font-size:15px;line-height:1.45}
+.hintbox b{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+.verdict{margin-top:14px;font-weight:800;font-size:17px}
+.verdict.y{color:var(--ok)}.verdict.n{color:var(--bad)}
+.opts .opt.ok{border-color:var(--ok);background:var(--okbg)}.opts .opt.ok .k{background:var(--ok);color:#fff}
+.opts .opt.bad{border-color:var(--bad);background:var(--badbg)}.opts .opt.bad .k{background:var(--bad);color:#fff}
+.opts .opt.miss{border-color:var(--ok);border-style:dashed}
+.opt:disabled{cursor:default;opacity:1}
 .empty{color:var(--muted);padding:6px 2px}
 /* settings */
 .lbl{font-size:14px;font-weight:700;color:var(--muted);margin:16px 0 8px}
@@ -192,6 +204,20 @@ details ul{margin:0;padding-left:20px}
   </div>
 
   <div class="card">
+    <p class="lbl">Шакл</p>
+    <div class="chips" id="styles">
+      <button class="chip" data-s="exam">Имтиҳон</button>
+      <button class="chip" data-s="learn">Омӯзиш</button>
+    </div>
+    <p class="note" id="styleNote"></p>
+    <p class="lbl">Кадом саволҳо</p>
+    <div class="chips" id="modes">
+      <button class="chip" data-m="new">Тасодуфӣ</button>
+      <button class="chip" data-m="part">Бо қисмҳо</button>
+      <button class="chip" data-m="wrong" id="wrongChip">Хатоҳои ман</button>
+    </div>
+    <div class="chips parts hide" id="parts"></div>
+    <div id="countBox">
     <p class="lbl">Чанд савол</p>
     <div class="chips" id="counts">
       <button class="chip" data-n="10">10</button>
@@ -200,10 +226,6 @@ details ul{margin:0;padding-left:20px}
       <button class="chip" data-n="0">Ҳама</button>
       <label class="chip" id="customChip"><input id="custom" type="number" inputmode="numeric" min="1" max="999" placeholder="ё шумораи дигар" aria-label="Шумораи дигар"></label>
     </div>
-    <p class="lbl">Кадом саволҳо</p>
-    <div class="chips" id="modes">
-      <button class="chip" data-m="new">Тасодуфӣ</button>
-      <button class="chip" data-m="wrong" id="wrongChip">Хатоҳои ман</button>
     </div>
     <p class="note" id="setNote"></p>
   </div>
@@ -223,7 +245,7 @@ details ul{margin:0;padding-left:20px}
       <li>Файлҳо бо ҳарфи кӯҳнаи «Times New Roman Tj» худ ба худ ислоҳ мешаванд</li>
     </ul>
   </details>
-  <p class="ver">Версияи сомона: 24 декабри 2026</p>
+  <p class="ver">Версияи сомона: 25 декабри 2026</p>
 </section>
 
 <!-- QUIZ -->
@@ -238,6 +260,7 @@ details ul{margin:0;padding-left:20px}
     <p class="qsub" id="qsub"></p>
     <p class="qt" id="qt"></p>
     <div class="opts" id="qo"></div>
+    <div id="learnBox"></div>
     <p class="qhint">Як ё якчанд ҷавоб интихоб кардан мумкин аст. Пахши дубора интихобро бекор мекунад.</p>
   </div>
 </section>
@@ -374,12 +397,13 @@ function saveBank(name,qs,file){
 function delBank(b){
   if(b.builtin)LS.set('tq-hidden',[...new Set([...LS.get('tq-hidden',[]),b.id])]);
   else LS.set('tq-banks',store.own().filter(x=>x.id!==b.id));
-  for(const k of['seen','wrong','hist'])try{localStorage.removeItem(`tq-${k}-${b.id}`)}catch{}
+  for(const k of['seen','wrong','hist','streak'])try{localStorage.removeItem(`tq-${k}-${b.id}`)}catch{}
   delete qcache[b.id];
 }
 
 /* ================= state ================= */
 let sel=LS.get('tq-sel',[]),count=LS.get('tq-count',25),mode=LS.get('tq-mode','new'),managing=false,filter='bad';
+let qstyle=LS.get('tq-style','exam'),part=LS.get('tq-part',null);
 let S=LS.get('tq-state',null);if(S&&(!Array.isArray(S.items)||!S.title))S=null;
 let view='home';
 const saveS=()=>LS.set('tq-state',S);
@@ -471,10 +495,18 @@ function drawHome(){
   $('wrongChip').disabled=!wrongTotal;
   if(mode==='wrong'&&!wrongTotal)mode='new';
   for(const c of $('modes').querySelectorAll('[data-m]'))c.setAttribute('aria-pressed',c.dataset.m===mode);
+  for(const c of $('styles').querySelectorAll('[data-s]'))c.setAttribute('aria-pressed',c.dataset.s===qstyle);
+  $('styleNote').textContent=qstyle==='learn'
+    ?'Баъди ҳар савол дарҳол мебинед, ки дуруст ё хато, ва ишораро. Барои омӯхтан.'
+    :'Ҷавобҳо ва таҳлил танҳо дар охир, мисли имтиҳони ҳақиқӣ.';
+  $('countBox').classList.toggle('hide',mode==='part');
+  $('parts').classList.toggle('hide',mode!=='part');
   const pool=mode==='wrong'?wrongTotal:total,n=count?Math.min(count,pool):pool;
   $('setNote').textContent=!sel.length?'Ақаллан як фанро интихоб кунед.'
-    :mode==='wrong'?`${qWord(n)} аз саволҳое, ки дар онҳо хато кардед. Ҷавоби дуруст саволро аз хатоҳо мебарорад.`
+    :mode==='wrong'?`${qWord(n)} аз саволҳое, ки дар онҳо хато кардед. Савол танҳо баъди 2 ҷавоби дуруст пай дар пай аз хатоҳо мебарояд.`
+    :mode==='part'?(sel.length===1?'Қисмро интихоб кунед. Саволҳо бо тартиби файл меоянд. ✓ — чанд саволи қисм аллакай дуруст ҷавоб дода шудааст.':'Барои қисмҳо танҳо як фанро интихоб кунед.')
     :`${qWord(n)} аз ${total}. Аввал саволҳое меоянд, ки ҳанӯз набуданд.`;
+  if(mode==='part')drawParts();
 
   // resume
   const open=S&&!S.done;
@@ -494,6 +526,28 @@ $('manage').onclick=()=>{managing=!managing;drawHome()};
 $('counts').addEventListener('click',e=>{const c=e.target.closest('[data-n]');if(!c)return;count=+c.dataset.n;LS.set('tq-count',count);drawHome()});
 $('custom').addEventListener('input',e=>{const v=parseInt(e.target.value);if(v>0){count=Math.min(v,999);LS.set('tq-count',count);drawHome()}});
 $('modes').addEventListener('click',e=>{const c=e.target.closest('[data-m]');if(!c||c.disabled)return;mode=c.dataset.m;LS.set('tq-mode',mode);drawHome()});
+$('styles').addEventListener('click',e=>{const c=e.target.closest('[data-s]');if(!c)return;qstyle=c.dataset.s;LS.set('tq-style',qstyle);drawHome()});
+/* portions of 30 in file order; questions with several right answers form their own portions */
+function makeParts(qs){
+  const one=[],many=[];qs.forEach((q,i)=>(Array.isArray(q.a)?many:one).push(i));
+  /* label with the question numbers written in the file when there are any */
+  const no=i=>{const m=/^\s*(\d+)/.exec(qs[i].q);return m?+m[1]:i+1};
+  const out=[],chunk=(arr,multi)=>{for(let k=0;k<arr.length;k+=30){const g=arr.slice(k,k+30);out.push({ids:g,label:`${no(g[0])}–${no(g[g.length-1])}`,multi})}};
+  chunk(one,false);chunk(many,true);return out;
+}
+let partsTok=0;
+async function drawParts(){
+  const el=$('parts'),tok=++partsTok;
+  if(sel.length!==1){el.innerHTML='';return}
+  const b=banks.find(x=>x.id===sel[0]);if(!b)return;
+  let qs;try{qs=await getQuestions(b)}catch{el.innerHTML='';return}
+  if(tok!==partsTok)return;
+  const ps=makeParts(qs),w=new Set(store.wrong(b.id)),seen=new Set(store.seen(b.id));
+  if(!part||part.bank!==b.id||part.idx>=ps.length){part={bank:b.id,idx:0};LS.set('tq-part',part)}
+  el.innerHTML=ps.map((p,k)=>{const ok=p.ids.filter(i=>seen.has(i)&&!w.has(i)).length;
+    return `<button class="chip" data-p="${k}" aria-pressed="${k===part.idx}">${p.label}<small>${p.multi?'3 ҷавобӣ · ':''}✓ ${ok}/${p.ids.length}</small></button>`}).join('');
+}
+$('parts').addEventListener('click',e=>{const c=e.target.closest('[data-p]');if(!c)return;part={bank:sel[0],idx:+c.dataset.p};LS.set('tq-part',part);drawParts()});
 $('resumeBtn').onclick=()=>go('quiz');
 
 function confirmDelete(b){
@@ -537,8 +591,13 @@ dr.ondrop=e=>{e.preventDefault();dr.classList.remove('on');handleFiles([...e.dat
 async function start(opts={}){
   const ids=opts.ids||sel;if(!ids.length)return toast('Фанро интихоб кунед');
   const m=opts.mode||mode,chosen=banks.filter(b=>ids.includes(b.id));
-  let pool=[];
-  try{
+  let pool=[],partTitle='';
+  if(m==='part'){
+    if(ids.length!==1)return toast('Барои қисмҳо як фанро интихоб кунед');
+    const b=chosen[0];let qs;try{qs=await getQuestions(b)}catch{return toast('Саволҳо бор нашуданд. Интернетро санҷед.')}
+    const ps=makeParts(qs),pt=ps[part&&part.bank===b.id?part.idx:0]||ps[0];
+    pool=pt.ids.map(i=>({b:b.id,i,q:qs[i],f:1}));partTitle=`${b.name} · ${pt.label}`;
+  }else try{
     for(const b of chosen){
       const qs=await getQuestions(b);
       if(m==='wrong'){const w=new Set(opts.only?.[b.id]||store.wrong(b.id));qs.forEach((q,i)=>w.has(i)&&pool.push({b:b.id,i,q,f:1}));continue}
@@ -548,12 +607,12 @@ async function start(opts={}){
     }
   }catch{return toast('Саволҳо бор нашуданд. Интернетро санҷед.')}
   if(!pool.length)return toast('Барои тест савол нест');
-  const n=opts.n??(count||pool.length);
-  const pick=shuffle(pool.filter(p=>p.f)).concat(shuffle(pool.filter(p=>!p.f))).slice(0,n);
-  S={title:opts.title||(m==='wrong'?'Хатоҳои ман':chosen.map(b=>b.name).join(', ')),mode:m,cur:0,ms:0,done:false,
+  const n=m==='part'?pool.length:opts.n??(count||pool.length);
+  const pick=m==='part'?pool:shuffle(pool.filter(p=>p.f)).concat(shuffle(pool.filter(p=>!p.f))).slice(0,n);
+  S={title:opts.title||partTitle||(m==='wrong'?'Хатоҳои ман':chosen.map(b=>b.name).join(', ')),mode:m,learn:qstyle==='learn',cur:0,ms:0,done:false,
     items:pick.map(p=>{
       const order=shuffle(p.q.o.map((_,k)=>k)),ca=[].concat(p.q.a);
-      return{b:p.b,i:p.i,q:p.q.q,o:order.map(k=>p.q.o[k]),a:ca.map(k=>order.indexOf(k)).sort((x,y)=>x-y),pick:null}
+      return{b:p.b,i:p.i,q:p.q.q,o:order.map(k=>p.q.o[k]),a:ca.map(k=>order.indexOf(k)).sort((x,y)=>x-y),h:p.q.h||'',pick:null}
     })};
   saveS();go('quiz');
 }
@@ -574,18 +633,36 @@ function drawQuiz(){
   const b=banks.find(x=>x.id===it.b);
   $('qsub').textContent=b&&S.title.includes(',')?b.name:`Саволи ${S.cur+1}`;
   $('qt').textContent=it.q;
-  $('qo').innerHTML=it.o.map((t,k)=>`<button class="opt" data-k="${k}" aria-pressed="${!!it.pick?.includes(k)}"><span class="k">${LETTERS[k]||k+1}</span><span>${esc(t)}</span></button>`).join('');
+  const shown=S.learn&&it.chk;
+  $('qo').innerHTML=it.o.map((t,k)=>{
+    const p=!!it.pick?.includes(k),c=it.a.includes(k);
+    const cls=shown?(c&&p?' ok':p?' bad':c?' ok miss':''):'';
+    return `<button class="opt${cls}" data-k="${k}" aria-pressed="${p}" ${shown?'disabled':''}><span class="k">${shown&&c?'✓':shown&&p?'✕':LETTERS[k]||k+1}</span><span>${esc(t)}</span></button>`}).join('');
+  drawLearn();
   drawBar();
 }
+function drawLearn(){
+  const it=S.items[S.cur],el=$('learnBox');
+  if(!S.learn){el.innerHTML='';return}
+  const hint=it.h?`<div class="hintbox"><b>Ишора</b>${esc(it.h)}</div>`:'';
+  if(it.chk){
+    const ok=isRight(it);
+    el.innerHTML=`<p class="verdict ${ok?'y':'n'}">${ok?'Дуруст!':'Хато. Ҷавоби дуруст бо ✓ нишон дода шуд.'}</p>${hint}`;
+  }else el.innerHTML=it.h?(it.showH?hint:'<button class="hintbtn" id="showHint">Ишораро нишон деҳ</button>'):'';
+}
+$('learnBox').addEventListener('click',e=>{if(e.target.id==='showHint'){S.items[S.cur].showH=true;saveS();drawLearn()}});
+function check(){const it=S.items[S.cur];if(!it.pick)return;it.chk=true;saveS();drawQuiz()}
 $('qo').addEventListener('click',e=>{
-  const o=e.target.closest('.opt');if(!o)return;
+  const o=e.target.closest('.opt');if(!o||o.disabled)return;
   const it=S.items[S.cur],k=+o.dataset.k,cur=it.pick||[];
+  if(S.learn&&it.chk)return;
   /* same rule for every question, so nothing hints how many answers are right */
   const next=cur.includes(k)?cur.filter(x=>x!==k):[...cur,k];
   it.pick=next.length?next.sort((x,y)=>x-y):null;
   saveS();
   for(const x of $('qo').children)x.setAttribute('aria-pressed',!!it.pick?.includes(+x.dataset.k));
   $('qbar').style.width=S.items.filter(x=>x.pick).length/S.items.length*100+'%';
+  if(S.learn)drawBar();
 });
 function move(d){const n=S.cur+d;if(n<0||n>=S.items.length)return;S.cur=n;saveS();drawQuiz();window.scrollTo({top:0})}
 $('exit').onclick=()=>{saveS();go('home');toast('Тест нигоҳ дошта шуд, онро идома додан мумкин аст')};
@@ -613,9 +690,11 @@ function finish(){
   for(const x of S.items){
     (by[x.b]??={r:0,n:0});by[x.b].n++;
     const seen=new Set(store.seen(x.b));if(x.pick)seen.add(x.i);LS.set('tq-seen-'+x.b,[...seen]);
-    const w=new Set(store.wrong(x.b));
-    if(isRight(x)){w.delete(x.i);by[x.b].r++}else w.add(x.i);
-    LS.set('tq-wrong-'+x.b,[...w]);
+    /* a question leaves "my mistakes" only after 2 right answers in a row */
+    const w=new Set(store.wrong(x.b)),st=LS.get('tq-streak-'+x.b,{});
+    if(isRight(x)){by[x.b].r++;if(w.has(x.i)){st[x.i]=(st[x.i]||0)+1;if(st[x.i]>=2){w.delete(x.i);delete st[x.i]}}}
+    else{w.add(x.i);st[x.i]=0}
+    LS.set('tq-wrong-'+x.b,[...w]);LS.set('tq-streak-'+x.b,st);
   }
   if(S.mode!=='wrong')for(const id in by){const h=store.hist(id);h.push({...by[id],d:Date.now()});LS.set('tq-hist-'+id,h.slice(-12))}
   saveS();filter='bad';go('res');
@@ -639,7 +718,7 @@ function drawRes(){
       const c=x.a.includes(k),p=!!x.pick?.includes(k);
       const cls=c&&p?'ok':p?'bad':c?'ok miss':'';
       const note=c&&p?'':p?'ҷавоби шумо':c?'ҷавоби дуруст':'';
-      return `<div class="ro ${cls}"><span class="m">${c?'✓':p?'✕':LETTERS[k]||''}</span><span>${note?`<span class="w">${note}</span>`:''}${esc(t)}</span></div>`}).join('')}</div>`}).join('')
+      return `<div class="ro ${cls}"><span class="m">${c?'✓':p?'✕':LETTERS[k]||''}</span><span>${note?`<span class="w">${note}</span>`:''}${esc(t)}</span></div>`}).join('')}${x.h?`<div class="hintbox"><b>Ишора</b>${esc(x.h)}</div>`:''}</div>`}).join('')
     :'<p class="empty">Хато нест, ҳама дуруст.</p>';
   drawBar();
 }
@@ -659,7 +738,13 @@ function drawBar(){
       <div class="row"><button class="btn sec" id="nRes">Идомаи тести кӯҳна</button><button class="btn" id="nNew">Оғози тести нав</button></div>`);
       $('nRes').onclick=()=>{closeSheet();go('quiz')};$('nNew').onclick=()=>{closeSheet();start()}}else start()};
   }else if(view==='quiz'){
-    const last=S.cur===S.items.length-1;
+    const last=S.cur===S.items.length-1,it=S.items[S.cur];
+    if(S.learn&&!it.chk){
+      b.innerHTML=`<button class="btn out" id="prev" ${S.cur?'':'disabled'} style="flex:0 0 34%">Қаблӣ</button>
+        <button class="btn" id="chk" ${it.pick?'':'disabled'}>Санҷидан</button>`;
+      $('prev').onclick=()=>move(-1);$('chk').onclick=check;
+      return;
+    }
     b.innerHTML=`<button class="btn out" id="prev" ${S.cur?'':'disabled'} style="flex:0 0 34%">Қаблӣ</button>
       <button class="btn" id="next">${last?'Анҷом':'Баъдӣ'}</button>`;
     $('prev').onclick=()=>move(-1);
