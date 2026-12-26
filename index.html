@@ -286,7 +286,7 @@ details ul{margin:0;padding-left:20px}
       </ul>
     </details>
     <p class="online hide" id="online"></p>
-    <p class="ver">Версияи сомона: 26 декабри 2026 (4)</p>
+    <p class="ver">Версияи сомона: 26 декабри 2026 (5)</p>
   </div>
   </div>
 </section>
@@ -918,6 +918,30 @@ function startOnline(url,base){
 }
 setTimeout(()=>{const q=new URLSearchParams(location.search).get('mq');
  if(q||(!inFrame&&/github\.io$/.test(location.hostname)))startOnline(q||'wss://broker.hivemq.com:8884/mqtt','webtjk/test-trainer/online/');},1500);
+
+/* ================= visit stats (GoatCounter, only the owner sees them) ================= */
+const GC='https://mashqitestho.goatcounter.com/count';
+function gcHit(path,title,ev){
+  const q=new URLSearchParams({p:path,t:title||path,s:`${screen.width},${screen.height},${devicePixelRatio||1}`,rnd:Math.random().toString(36).slice(2)});
+  if(ev)q.set('e','true');else if(document.referrer)q.set('r',document.referrer);
+  const i=new Image();i.src=GC+'?'+q;
+}
+async function deviceName(){
+  const ua=navigator.userAgent;
+  const os=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'iPad':/Android/.test(ua)?'Android':/Windows/.test(ua)?'Windows':/Mac OS X/.test(ua)?'Mac':/CrOS/.test(ua)?'Chromebook':/Linux/.test(ua)?'Linux':'Дигар';
+  let model='';
+  try{if(navigator.userAgentData?.getHighEntropyValues)model=(await navigator.userAgentData.getHighEntropyValues(['model'])).model||''}catch{}
+  if(!model&&os==='Android'){const m=ua.match(/Android [^;)]*;\s*([^;)]+?)(?:\sBuild|\))/);if(m&&m[1]!=='K')model=m[1].trim()}
+  const br=/YaBrowser/.test(ua)?'Yandex':/Edg\//.test(ua)?'Edge':/OPR\/|Opera/.test(ua)?'Opera':/SamsungBrowser/.test(ua)?'Samsung':/Firefox|FxiOS/.test(ua)?'Firefox':/CriOS|Chrome/.test(ua)?'Chrome':/Safari/.test(ua)?'Safari':'';
+  return [os,model,br].filter(Boolean).join(' · ');
+}
+setTimeout(async()=>{
+  if(inFrame||!/github\.io$/.test(location.hostname)||navigator.webdriver)return;
+  gcHit('/','Машқи тестҳо');
+  const d=await deviceName();
+  gcHit('Дастгоҳ: '+d,d,true);
+  if(standalone)gcHit('Насбшуда (иконка)','Насбшуда',true);
+},2000);
 
 /* ================= install as app ================= */
 let installEvt=null;
