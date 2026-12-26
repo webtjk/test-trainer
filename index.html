@@ -157,6 +157,7 @@ details ul{margin:0;padding-left:20px}
 .qhint{font-size:12px;color:var(--muted);margin-top:16px}
 .hintbtn{margin-top:14px;font-size:14px;font-weight:600;color:var(--acc);min-height:40px}
 .hintbox{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--accbg);font-size:15px;line-height:1.5}
+.hintbox span{display:block}.hintbox .cue{font-weight:600}
 .hintbox b{display:block;font-size:12px;font-weight:600;color:var(--acc);margin-bottom:2px}
 .verdict{margin-top:16px;font-weight:600;font-size:16px}
 .verdict.y{color:var(--ok)}.verdict.n{color:var(--bad)}
@@ -203,8 +204,8 @@ details ul{margin:0;padding-left:20px}
   main{max-width:1080px;padding-top:36px}
   .cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:start}
   .colB{position:sticky;top:20px}
-  .bar{left:auto;right:max(20px,calc((100vw - 1080px)/2 + 20px));width:min(400px,calc((100vw - 40px)*.4));background:none;padding-bottom:24px}
-  .bar>div{max-width:none}
+  body[data-view=home] .bar{left:auto;right:max(20px,calc((100vw - 1080px)/2 + 20px));width:min(400px,calc((100vw - 40px)*.4));background:none;padding-bottom:24px}
+  body[data-view=home] .bar>div{max-width:none}
   #quiz,#res{max-width:680px;margin:0 auto}
 }
 </style>
@@ -280,7 +281,7 @@ details ul{margin:0;padding-left:20px}
         <li>Файлҳо бо ҳарфи кӯҳнаи «Times New Roman Tj» худ ба худ ислоҳ мешаванд</li>
       </ul>
     </details>
-    <p class="ver">Версияи сомона: 26 декабри 2026</p>
+    <p class="ver">Версияи сомона: 26 декабри 2026 (2)</p>
   </div>
   </div>
 </section>
@@ -675,14 +676,35 @@ function drawQuiz(){
   drawLearn();
   drawBar();
 }
+/* learn-mode tip: is the right answer simply the longest / shortest / biggest number? (order-independent) */
+function cueOf(x){
+  const A=[].concat(x.a),o=x.o.map(t=>String(t).trim()),k=A.length,idx=[...o.keys()];
+  if(o.length<3||!k||k>=o.length)return'';
+  const num=t=>{const v=t.replace(/[−–]/g,'-').replace(',','.').replace(/[;.\s]+$/,'');return /^[-+]?\d+(\.\d+)?$/.test(v)?parseFloat(v):NaN};
+  const top=(f,dir)=>{const s=idx.slice().sort((a,b)=>dir*(f(b)-f(a)));if(f(s[k-1])===f(s[k]))return false;const set=new Set(s.slice(0,k));return A.every(i=>set.has(i))};
+  const ns=o.map(num);
+  if(ns.every(v=>!isNaN(v))){
+    if(top(i=>ns[i],1))return k>1?`Выбери ${k} самых больших числа.`:'Выбери самое большое число.';
+    if(top(i=>ns[i],-1))return k>1?`Выбери ${k} самых маленьких числа.`:'Выбери самое маленькое число.';
+    return'';
+  }
+  const L=i=>o[i].length;
+  if(top(L,1))return k>1?`Выбери ${k} самых длинных варианта.`:'Выбери самый длинный вариант.';
+  if(top(L,-1))return k>1?`Выбери ${k} самых коротких варианта.`:'Выбери самый короткий вариант.';
+  return'';
+}
+function hintHTML(x){
+  const c=cueOf(x);if(!c&&!x.h)return'';
+  return `<div class="hintbox"><b>Ишора</b>${c?`<span class="cue">${esc(c)}</span>`:''}${x.h?`<span>${esc(x.h)}</span>`:''}</div>`;
+}
 function drawLearn(){
   const it=S.items[S.cur],el=$('learnBox');
   if(!S.learn){el.innerHTML='';return}
-  const hint=it.h?`<div class="hintbox"><b>Ишора</b>${esc(it.h)}</div>`:'';
+  const hint=hintHTML(it);
   if(it.chk){
     const ok=isRight(it);
     el.innerHTML=`<p class="verdict ${ok?'y':'n'}">${ok?'Дуруст!':'Хато. Ҷавоби дуруст бо ✓ нишон дода шуд.'}</p>${hint}`;
-  }else el.innerHTML=it.h?(it.showH?hint:'<button class="hintbtn" id="showHint">Ишораро нишон деҳ</button>'):'';
+  }else el.innerHTML=hint?(it.showH?hint:'<button class="hintbtn" id="showHint">Ишораро нишон деҳ</button>'):'';
 }
 $('learnBox').addEventListener('click',e=>{if(e.target.id==='showHint'){S.items[S.cur].showH=true;saveS();drawLearn()}});
 function check(){const it=S.items[S.cur];if(!it.pick)return;it.chk=true;saveS();drawQuiz()}
@@ -752,7 +774,7 @@ function drawRes(){
       const c=x.a.includes(k),p=!!x.pick?.includes(k);
       const cls=c&&p?'ok':p?'bad':c?'ok miss':'';
       const note=c&&p?'':p?'ҷавоби шумо':c?'ҷавоби дуруст':'';
-      return `<div class="ro ${cls}"><span class="m">${c?'✓':p?'✕':LETTERS[k]||''}</span><span>${note?`<span class="w">${note}</span>`:''}${esc(t)}</span></div>`}).join('')}${x.h?`<div class="hintbox"><b>Ишора</b>${esc(x.h)}</div>`:''}</div>`}).join('')
+      return `<div class="ro ${cls}"><span class="m">${c?'✓':p?'✕':LETTERS[k]||''}</span><span>${note?`<span class="w">${note}</span>`:''}${esc(t)}</span></div>`}).join('')}${hintHTML(x)}</div>`}).join('')
     :'<p class="empty">Хато нест, ҳама дуруст.</p>';
   drawBar();
 }
@@ -810,7 +832,7 @@ addEventListener('keydown',e=>{
 function go(v,fromHistory){
   if((v==='quiz'||v==='res')&&!S)v='home';
   if(v==='quiz'&&S.done)v='res';
-  view=v;
+  view=v;document.body.dataset.view=v;
   for(const s of['home','quiz','res'])$(s).classList.toggle('hide',s!==v);
   closeSheet();
   runClock(v==='quiz');
