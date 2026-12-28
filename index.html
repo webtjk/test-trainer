@@ -286,7 +286,7 @@ details ul{margin:0;padding-left:20px}
       </ul>
     </details>
     <p class="online hide" id="online"></p>
-    <p class="ver">Версияи сомона: 26 декабри 2026 (5)</p>
+    <p class="ver">Версияи сомона: 28 декабри 2026</p>
   </div>
   </div>
 </section>
@@ -484,7 +484,7 @@ function drawExams(){
   }
   const selKey=sel.join(',');
   el.innerHTML=head+`<div class="strip" id="strip">${list.map(({it,s})=>{const p=dParts(it.date);
-    return `<button class="dc${s.past?' past':''}${next&&it===next.it?' next':''}${!s.past&&s.dd<=3?' soon':''}" data-train="${esc(it.banks.join(','))}" aria-pressed="${it.banks.join(',')===selKey}">
+    return `<button class="dc${s.past?' past':''}${next&&it===next.it?' next':''}${!s.past&&s.dd<=3?' soon':''}" data-train="${esc((it.train||it.banks).join(','))}" aria-pressed="${(it.train||it.banks).join(',')===selKey}">
       <span class="d">${p.d} ${MON3[p.m-1]} · ${esc(WD[p.wd].slice(0,3))}</span><span class="n">${esc(it.name)}</span><span class="l">${esc(s.txt)}</span></button>`}).join('')}</div>
     <p class="rt">${esc(sched.start)}–${esc(sched.end)}, синфхона ${esc(sched.room)} · такрорӣ: Fx ${fmtD(sched.fx)}, F ${fmtD(sched.f)}</p>`;
   el.classList.remove('hide');
@@ -569,11 +569,13 @@ $('modes').addEventListener('click',e=>{const c=e.target.closest('[data-m]');if(
 $('styles').addEventListener('click',e=>{const c=e.target.closest('[data-s]');if(!c)return;qstyle=c.dataset.s;LS.set('tq-style',qstyle);drawHome()});
 /* portions of 30 in file order; questions with several right answers form their own portions */
 function makeParts(qs){
-  const one=[],many=[];qs.forEach((q,i)=>(Array.isArray(q.a)?many:one).push(i));
-  /* label with the question numbers written in the file when there are any */
+  /* label with the question numbers written in the file when there are any; a combined subject keeps its parts per source (q.s) */
   const no=i=>{const m=/^\s*(\d+)/.exec(qs[i].q);return m?+m[1]:i+1};
-  const out=[],chunk=(arr,multi)=>{for(let k=0;k<arr.length;k+=30){const g=arr.slice(k,k+30);out.push({ids:g,label:`${no(g[0])}–${no(g[g.length-1])}`,multi})}};
-  chunk(one,false);chunk(many,true);return out;
+  const out=[],chunk=(arr,multi,pre)=>{for(let k=0;k<arr.length;k+=30){const g=arr.slice(k,k+30);out.push({ids:g,label:`${pre}${no(g[0])}–${no(g[g.length-1])}`,multi})}};
+  const srcs=[...new Set(qs.map(q=>q.s||''))];
+  for(const s of srcs){const one=[],many=[];qs.forEach((q,i)=>{if((q.s||'')===s)(Array.isArray(q.a)?many:one).push(i)});
+    chunk(one,false,s?s+' ':'');chunk(many,true,s?s+' ':'')}
+  return out;
 }
 let partsTok=0;
 async function drawParts(){
